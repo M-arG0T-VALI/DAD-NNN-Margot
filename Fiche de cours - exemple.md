@@ -33,6 +33,7 @@
 #### Sujet du projet
 
 - **Titre du projet :**
+
 - **Description du projet (environ 150 mots) :**
 
 #### Thématiques de recherche
@@ -87,7 +88,18 @@
 
 Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
 
-**JOUR 4** : am-27/11/2026 (+ mix du am-26/11/2026)
+### JOUR 5 : 30/11/2026 
+
+- **Ce que j'ai fait :**
+
+terminal - avec opencode 
+- **Problèmes rencontrés :**
+
+Claude echec car uniquement en mode payant donc chercher alternative
+- **Prochaine étape :**
+- **Captures / liens :**
+
+### JOUR 4 : am-27/11/2026 (+ mix du am-26/11/2026)
 
 - **Ce que j'ai fait :**
 
@@ -276,6 +288,3 @@ trouver des ré  ferences cohérentes et pertinente avec ma vision de cette prat
 - **Problèmes rencontrés :**
 - **Prochaine étape :**
 - **Captures / liens :**
-
-
-
