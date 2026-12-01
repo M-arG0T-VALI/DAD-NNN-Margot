@@ -32,7 +32,7 @@
 
 #### Sujet du projet
 
-- **Titre du projet :**
+- **Titre du projet :** 
 
 - **Description du projet (environ 150 mots) :**
 
@@ -88,6 +88,132 @@
 
 Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
 
+### JOUR 6 : 01/12/2026 
+
+- **Ce que j'ai fait :**
+compréhention code clémentine 
+
+cours gemini code jeu clementine
+Tout à fait ! Ce fichier est une petite pépite de code créatif : tout tient dans un seul fichier HTML utilisant **Three.js** pour la 3D et l'API **Canvas/Webcam** du navigateur pour la réalité augmentée maison.
+
+Voici l'anatomie de ce jeu, découpée selon ton référentiel de compétences, pour que tu comprennes comment la magie opère et comment coder tes propres projets.
+
+---
+
+### 1. L'architecture globale du jeu
+
+Avant de plonger dans le code, il faut comprendre que ce jeu superpose **trois couches** :
+
+1. **Le flux vidéo (`<video id="cam">`) :** La caméra filme le monde réel en arrière-plan.
+
+
+2. **La vision par ordinateur (`detecter()`) :** Une petite grille invisible (192x144 pixels) analyse l'image vidéo pour repérer une tache noire ronde (ton marqueur).
+
+
+3. **La scène 3D (`<canvas id="gl">`) :** Three.js dessine la clémentine en 3D par-dessus la vidéo, exactement aux coordonnées du cercle détecté, et simule la physique de la peau qui se décolle.
+
+
+
+---
+
+### 2. Les boucles au cœur du programme
+
+Un jeu vidéo n'est rien d'autre qu'une boucle infinie qui dessine des images très vite (environ 60 fois par seconde). Ici, tu as **trois niveaux de boucles** :
+
+* **La boucle principale de rendu (`loop()` avec `requestAnimationFrame`) :** C'est le cœur qui bat 60 fois par seconde. À chaque tour, elle calcule le temps écoulé (`dt`), met à jour la position du fruit sur le cercle noir, applique la gravité sur les bandes de peau déjà décollées, et demande à la carte graphique de dessiner la nouvelle image (`renderer.render`).
+
+
+* **Les boucles de génération procédurale (`for`) :** Aucune image n'est importée dans ce jeu ! Les textures de la peau et de la chair sont dessinées par le code au démarrage. Par exemple, une boucle tourne **9 000 fois** (`for (let i = 0; i < 9000; i++)`) pour dessiner aléatoirement les petits pores de l'écorce d'orange.
+
+
+* **La boucle de détection (`while` dans `detecter()`) :** Pour trouver le cercle noir, le code parcourt tous les pixels de l'image vidéo. Dès qu'il trouve un pixel noir, il lance une boucle `while (sp)` (un algorithme de remplissage par pile / *flood fill*) pour regrouper tous les pixels noirs voisins et vérifier si la forme obtenue ressemble à un cercle.
+
+
+
+---
+
+### 3. Ton référentiel de compétences appliqué à ce code
+
+Voici comment chaque notion de ta liste est concrètement utilisée dans ce projet :
+
+#### 1. Variables & Portée (Scope)
+
+* **Types de données :** On retrouve des chaînes de caractères (`const CODE = "CLEM-2026"`), des nombres flottants (`const SEUIL = 0.92`), et des booléens pour gérer l'état du jeu (`let fini = false`, `let camOn = false`).
+
+
+* **Scope (Portée) :** Les variables déclarées tout en haut du `<script>` (comme `scene`, `fruit`, `strips`) sont **globales** à tout le script : toutes les fonctions peuvent y accéder. À l'inverse, les variables déclarées à l'intérieur d'une fonction (comme `dx` et `dy` dans l'événement `pointermove`) sont **locales** : elles n'existent que le temps du calcul et disparaissent ensuite, évitant de polluer la mémoire.
+
+
+
+#### 2. Conditions (`if / else`) & Opérateurs
+
+* **Prise de décision :** Lorsqu'on clique sur l'écran (`pointerdown`), une condition vérifie si l'utilisateur veut tourner le fruit ou l'éplucher : `const forceRotate = e.button === 2 || e.shiftKey || mode === "rotate" || fini;`. On utilise ici l'opérateur logique **OU** (`||`) et la comparaison stricte (`===`).
+
+
+* **Garde-fous (`if / else`) :** Dans `suivreCercle()`, `if (!camOn) return;` arrête immédiatement la fonction si la caméra n'est pas allumée (l'opérateur `!` inverse le booléen).
+
+
+
+#### 3. Boucles (`for`, `while`, `continue`, `break`)
+
+* **Contrôle de flux (`continue` et `break`) :** Regarde la fonction `detecter()`. Quand elle analyse les formes noires trouvées, elle utilise `continue` pour **ignorer** les formes trop petites, trop grandes ou pas assez carrées :
+`if (area < 60 || area > n * 0.5 || ...) continue;`
+Cela permet de passer directement à l'itération suivante de la boucle sans perdre de temps à calculer la circularité d'un parasite. Le `break` est quant à lui utilisé dans le calcul de seuil d'Otsu (`if (!wF) break;`) pour stopper net la boucle dès qu'il n'y a plus de pixels blancs à analyser.
+
+
+
+#### 4. Listes (Tableaux / Arrays)
+
+* **Création et accès :** La clémentine est découpée en 8 bandes de peau stockées dans une liste : `let strips = [];`.
+
+
+* **Manipulation :** La fonction `buildPeel()` remplit cette liste grâce à la méthode `.push()` (`strips.push(buildStrip(i))`). Pour calculer le pourcentage d'épluchage dans `mesurer()`, le code utilise `.reduce()`, une méthode avancée qui parcourt toute la liste pour additionner la progression de chaque bande.
+
+
+
+#### 5. Fonctions, Paramètres & Callbacks
+
+* **Paramètres et retour :** La fonction `rnd(a, b)` prend deux paramètres (min et max) et **retourne** (`=>`) un nombre aléatoire entre les deux.
+
+
+* **Fonctions anonymes et Callbacks :** C'est la base de l'interactivité web. Quand tu écris `document.getElementById("reset").addEventListener("click", () => { ... })`, la fonction fléchée `() => { ... }` est un **callback** (une fonction anonyme passée en paramètre) que le navigateur exécutera *uniquement* au moment où le joueur cliquera sur le bouton.
+
+
+
+#### 6. Programmation Orientée Objet (POO)
+
+* **Utilisation de classes existantes :** Le code utilise massivement les classes de la bibliothèque **Three.js** via le mot-clé `new`. Par exemple, `new THREE.PerspectiveCamera(...)` ou `new THREE.Vector3()` instancient des objets prêts à l'emploi qui possèdent leurs propres propriétés (`.position`, `.scale`) et méthodes (`.normalize()`, `.clone()`).
+
+
+* **Objets littéraux :** Pour structurer les données de chaque bande de peau sans créer une classe complète, le développeur retourne un objet sur mesure à la fin de `buildStrip()` : `return { mesh, base, pos0, m: 0, active: false, ... }`.
+
+
+
+---
+
+### 4. Ce qu'il faut maîtriser pour coder un jeu de ce style
+
+Si tu veux créer tes propres expériences interactives, ne cherche pas à tout apprendre d'un coup. Voici la feuille de route idéale :
+
+1. **La trigonométrie de base et les vecteurs :** Dans ce code, `Math.sin`, `Math.cos`, `Math.atan2` et les vecteurs (`V3`) sont partout. C'est indispensable pour placer des objets sur un cercle, calculer une distance entre la souris et un objet, ou simuler la gravité.
+
+
+2. **La simulation physique simplifiée (Intégration de Verlet) :** La peau qui pendouille de façon réaliste n'utilise pas un moteur physique lourd, mais une astuce mathématique géniale dans `simStrip()`. On mémorise la position actuelle (`P`) et l'ancienne position (`Q`) de chaque point de la bande : la différence entre les deux donne naturellement la vitesse et l'inertie !
+
+
+3. **Le Raycasting (Lancer de rayons) :** Comment savoir sur quelle partie de la sphère 3D ta souris clique alors que ton écran est plat (en 2D) ? Le `THREE.Raycaster` projette un laser invisible depuis la caméra à travers le curseur de ta souris pour voir quel objet 3D il transperce.
+
+
+
+---
+
+
+- **Problèmes rencontrés :**
+
+Claude échec car uniquement en mode payant donc chercher alternative, (rdv tuteur plastique). lorsque j'utilise OpenCode 
+- **Prochaine étape :**
+- **Captures / liens :**
+
 ### JOUR 5 : 30/11/2026 
 
 - **Ce que j'ai fait :**
@@ -95,7 +221,7 @@ Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
 terminal - avec opencode 
 - **Problèmes rencontrés :**
 
-Claude echec car uniquement en mode payant donc chercher alternative
+Claude échec car uniquement en mode payant donc chercher alternative, (rdv tuteur plastique). lorsque j'utilise OpenCode 
 - **Prochaine étape :**
 - **Captures / liens :**
 
