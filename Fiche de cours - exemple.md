@@ -32,9 +32,10 @@
 
 #### Sujet du projet
 
-- **Titre du projet :** 
+- **Titre du projet :** IA-morphisme
 
 - **Description du projet (environ 150 mots) :**
+edition intéractive des recherches et principes que explorent les thèmes de l'IA et plus particulièrement son
 
 #### Thématiques de recherche
 
@@ -63,10 +64,6 @@
 
 // Décrivez ce que vous allez présenter et comment vous comptez le mettre en espace :
 
-### Contribution au logiciel
-
-// Décrivez votre participation à la conception de l'outil commun et votre réflexion sur le sens du logiciel :
-
 
 
 ## Planification
@@ -91,16 +88,25 @@ Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
 ### JOUR 6 : 01/12/2026 
 
 - **Ce que j'ai fait :**
+
+
 compréhention code clémentine 
 
+<img src="img/02-12.png" alt="Prise de notes" width="600"> 
+
+<img src="img/clem-02-12.png" alt="Prise de notes" width="600"> 
+
+<img src="img/epluche-clem.png" alt="Prise de notes" width="600"> 
+
 cours gemini code jeu clementine
-Tout à fait ! Ce fichier est une petite pépite de code créatif : tout tient dans un seul fichier HTML utilisant **Three.js** pour la 3D et l'API **Canvas/Webcam** du navigateur pour la réalité augmentée maison.
+
+Ce fichier est une petite pépite de code créatif : tout tient dans un seul fichier HTML utilisant **Three.js** pour la 3D et l'API **Canvas/Webcam** du navigateur pour la réalité augmentée maison.
 
 Voici l'anatomie de ce jeu, découpée selon ton référentiel de compétences, pour que tu comprennes comment la magie opère et comment coder tes propres projets.
 
 ---
 
-### 1. L'architecture globale du jeu
+1. L'architecture globale du jeu
 
 Avant de plonger dans le code, il faut comprendre que ce jeu superpose **trois couches** :
 
@@ -116,7 +122,7 @@ Avant de plonger dans le code, il faut comprendre que ce jeu superpose **trois c
 
 ---
 
-### 2. Les boucles au cœur du programme
+2. Les boucles au cœur du programme
 
 Un jeu vidéo n'est rien d'autre qu'une boucle infinie qui dessine des images très vite (environ 60 fois par seconde). Ici, tu as **trois niveaux de boucles** :
 
@@ -132,7 +138,7 @@ Un jeu vidéo n'est rien d'autre qu'une boucle infinie qui dessine des images tr
 
 ---
 
-### 3. Ton référentiel de compétences appliqué à ce code
+3. Ton référentiel de compétences appliqué à ce code
 
 Voici comment chaque notion de ta liste est concrètement utilisée dans ce projet :
 
@@ -162,7 +168,7 @@ Cela permet de passer directement à l'itération suivante de la boucle sans per
 
 
 
-#### 4. Listes (Tableaux / Arrays)
+4. Listes (Tableaux / Arrays)
 
 * **Création et accès :** La clémentine est découpée en 8 bandes de peau stockées dans une liste : `let strips = [];`.
 
@@ -171,7 +177,7 @@ Cela permet de passer directement à l'itération suivante de la boucle sans per
 
 
 
-#### 5. Fonctions, Paramètres & Callbacks
+ 5. Fonctions, Paramètres & Callbacks
 
 * **Paramètres et retour :** La fonction `rnd(a, b)` prend deux paramètres (min et max) et **retourne** (`=>`) un nombre aléatoire entre les deux.
 
@@ -180,7 +186,7 @@ Cela permet de passer directement à l'itération suivante de la boucle sans per
 
 
 
-#### 6. Programmation Orientée Objet (POO)
+6. Programmation Orientée Objet (POO)
 
 * **Utilisation de classes existantes :** Le code utilise massivement les classes de la bibliothèque **Three.js** via le mot-clé `new`. Par exemple, `new THREE.PerspectiveCamera(...)` ou `new THREE.Vector3()` instancient des objets prêts à l'emploi qui possèdent leurs propres propriétés (`.position`, `.scale`) et méthodes (`.normalize()`, `.clone()`).
 
@@ -191,10 +197,6 @@ Cela permet de passer directement à l'itération suivante de la boucle sans per
 
 ---
 
-### 4. Ce qu'il faut maîtriser pour coder un jeu de ce style
-
-Si tu veux créer tes propres expériences interactives, ne cherche pas à tout apprendre d'un coup. Voici la feuille de route idéale :
-
 1. **La trigonométrie de base et les vecteurs :** Dans ce code, `Math.sin`, `Math.cos`, `Math.atan2` et les vecteurs (`V3`) sont partout. C'est indispensable pour placer des objets sur un cercle, calculer une distance entre la souris et un objet, ou simuler la gravité.
 
 
@@ -203,10 +205,9 @@ Si tu veux créer tes propres expériences interactives, ne cherche pas à tout 
 
 3. **Le Raycasting (Lancer de rayons) :** Comment savoir sur quelle partie de la sphère 3D ta souris clique alors que ton écran est plat (en 2D) ? Le `THREE.Raycaster` projette un laser invisible depuis la caméra à travers le curseur de ta souris pour voir quel objet 3D il transperce.
 
-
-
 ---
 
+file:///C:/Users/margo/Downloads/index%20(1).html 
 
 - **Problèmes rencontrés :**
 
