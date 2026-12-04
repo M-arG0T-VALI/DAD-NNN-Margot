@@ -35,21 +35,37 @@
 - **Titre du projet :** IA-morphisme
 
 - **Description du projet (environ 150 mots) :**
-edition intéractive des recherches et principes que explorent les thèmes de l'IA et plus particulièrement son
+edition intéractive des recherches et principes qui explorent les thèmes de l'IA et plus particulièrement de notre "relation" avec elle et imaginer  un avenir vivable et durable a travers des mini-jeu. Revalorisation du tatonnage et de l'echec.
+
+Je voudrais faire trois mini-jeu qui n'ont pas la meme mecanique de jeu mais qui lorsque l'on se trompe dans le premier jeu on obtiens un indice pour le deuxieme jeu (indice sur la facon de jouer car je ne donnerais pas de consigne dans le jeu).
 
 #### Thématiques de recherche
 
 - **Thématiques que vous souhaitez explorer :**
+
+Pensez au futur, avec l'évolution accrue de l'IA. En voir le bon côté est surtout remettre au centre de notre reflexion notre pensée humaine, non pas celle influencer par l'intelligence artificielle.
+
 - **Pourquoi cette thématique vous intéresse-t-elle ? (environ 100 mots) :**
+
+En tant qu'étudiant en design digital/numérique il est necessaire de s'informer sur la place que prendra et que prend deja cette technologie.
+l'intelligence humaine est complexe a definir simplement, elle est diférente pour chacun et c'est aussi pourquoi il est d'autant plus important aujourd'hui de d'exploiter ces différentes facon de penser pour nous enrichire et nourrir nos reflexions avec de nouveaux point de vue humains.
 
 #### Outils et techniques
 
 - **Outils que vous comptez utiliser (logiciels, langages de programmation, etc.) :**
+
+
 - **Techniques spécifiques que vous souhaitez maîtriser ou expérimenter :**
+
+les interactions en Réalité augmentée
+Gameplay connecté
+Modèle 3D en code (si trop complexe Blender)
 
 #### Références artistiques
 
 - **Argumentaire expliquant la pertinence de votre projet (environ 150 mots) :**
+
+
 - **Références artistiques qui inspirent votre travail (livres, artistes, œuvres, etc.) :**
 
 
@@ -76,37 +92,52 @@ edition intéractive des recherches et principes que explorent les thèmes de l'
   - **Étape 3 :** Semaine 7/12 decembre - dernière semaine - fin de mise en page et impression édition itéractive - réponse aux questions ou non bilan de fin d'intensifs et ouvertures.
 
 
-
-## Commentaires et questions
-
-// Avez-vous des questions ou des préoccupations à propos du cours ou de vos projets ? :
-
 ## Journal de bord
 
 Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
+
+
+### JOUR 8 : 04/12/2026 
+
+- **Ce que j'ai fait :**
+
+remise en ordre du github
+continuation de l'apprentissage code 
+
+idée du deuxième jeu : 
+
+
+### JOUR 7 : 02/12/2026 
+
+- **Ce que j'ai fait :**
+
+présentation de mi-projet 
 
 ### JOUR 6 : 01/12/2026 
 
 - **Ce que j'ai fait :**
 
+<img src="img/02-12.png" alt="Prise de notes" width="600"> 
+demande d'acces caméra
+
+<img src="img/clem-02-12.png" alt="Prise de notes" width="600"> 
+detection du cercle noire et place la clémentine dessus
+
+<img src="img/epluche-clem.png" alt="Prise de notes" width="600"> 
+si l'on approche la feuille de la cam, et donc que le cercle grandit alors la taille du fruit change et suis le cercle
+
+lorsque l'on enleve la feuille le jeu et jouable sur pc avec la souris mais pourra etre tactile (version mobile)
+
 
 compréhention code clémentine 
 
-<img src="img/02-12.png" alt="Prise de notes" width="600"> 
+cours résumé gemini code jeu clementine lien google texte du cours complet (**/12/2026)
 
-<img src="img/clem-02-12.png" alt="Prise de notes" width="600"> 
-
-<img src="img/epluche-clem.png" alt="Prise de notes" width="600"> 
-
-cours gemini code jeu clementine
-
-Ce fichier est une petite pépite de code créatif : tout tient dans un seul fichier HTML utilisant **Three.js** pour la 3D et l'API **Canvas/Webcam** du navigateur pour la réalité augmentée maison.
-
-Voici l'anatomie de ce jeu, découpée selon ton référentiel de compétences, pour que tu comprennes comment la magie opère et comment coder tes propres projets.
+un seul fichier HTML utilisant **Three.js** pour la 3D et l'API **Canvas/Webcam** du navigateur pour la réalité augmentée maison.
 
 ---
 
-1. L'architecture globale du jeu
+#### 1. L'architecture globale du jeu
 
 Avant de plonger dans le code, il faut comprendre que ce jeu superpose **trois couches** :
 
@@ -142,7 +173,7 @@ Un jeu vidéo n'est rien d'autre qu'une boucle infinie qui dessine des images tr
 
 Voici comment chaque notion de ta liste est concrètement utilisée dans ce projet :
 
-#### 1. Variables & Portée (Scope)
+#### 2. Variables & Portée (Scope)
 
 * **Types de données :** On retrouve des chaînes de caractères (`const CODE = "CLEM-2026"`), des nombres flottants (`const SEUIL = 0.92`), et des booléens pour gérer l'état du jeu (`let fini = false`, `let camOn = false`).
 
@@ -151,7 +182,7 @@ Voici comment chaque notion de ta liste est concrètement utilisée dans ce proj
 
 
 
-#### 2. Conditions (`if / else`) & Opérateurs
+#### 3. Conditions (`if / else`) & Opérateurs
 
 * **Prise de décision :** Lorsqu'on clique sur l'écran (`pointerdown`), une condition vérifie si l'utilisateur veut tourner le fruit ou l'éplucher : `const forceRotate = e.button === 2 || e.shiftKey || mode === "rotate" || fini;`. On utilise ici l'opérateur logique **OU** (`||`) et la comparaison stricte (`===`).
 
@@ -160,7 +191,7 @@ Voici comment chaque notion de ta liste est concrètement utilisée dans ce proj
 
 
 
-#### 3. Boucles (`for`, `while`, `continue`, `break`)
+#### 4. Boucles (`for`, `while`, `continue`, `break`)
 
 * **Contrôle de flux (`continue` et `break`) :** Regarde la fonction `detecter()`. Quand elle analyse les formes noires trouvées, elle utilise `continue` pour **ignorer** les formes trop petites, trop grandes ou pas assez carrées :
 `if (area < 60 || area > n * 0.5 || ...) continue;`
@@ -207,7 +238,8 @@ Cela permet de passer directement à l'itération suivante de la boucle sans per
 
 ---
 
-file:///C:/Users/margo/Downloads/index%20(1).html 
+Clémentine Game
+file:///C:/Users/margo/Downloads/index%20(1).html (mettre en ligne plus tard)
 
 - **Problèmes rencontrés :**
 
@@ -220,15 +252,20 @@ Claude échec car uniquement en mode payant donc chercher alternative, (rdv tute
 - **Ce que j'ai fait :**
 
 terminal - avec opencode 
+
 - **Problèmes rencontrés :**
 
 Claude échec car uniquement en mode payant donc chercher alternative, (rdv tuteur plastique). lorsque j'utilise OpenCode 
+
 - **Prochaine étape :**
+
 - **Captures / liens :**
 
 ### JOUR 4 : am-27/11/2026 (+ mix du am-26/11/2026)
 
 - **Ce que j'ai fait :**
+
+Compilation de référence pertinente dans ma reflexion :
 
 **Gemini** :
 *Point philosophique fondamental : la valeur de l'**effort cognitif et du tâtonnement**. 
@@ -323,11 +360,11 @@ Trier Grands Thèmes
 
 - **Ce que j'ai fait :**
 
-Retour sur le tuto AR Unity, installation du débogage mode USB sur mon téléphone. Créations de l'application AR-Unity puis première tentative avec les formes de bases donnée dans l'application 
+Retour sur le tuto AR Unity, installation du débogage mode USB sur mon téléphone. Créations de l'application AR-Unity puis première tentative avec les formes de bases donnée dans l'application (video-loop-template AR mobile)
 
-Cours prise de note RAM-CPU-GPU :
+Cours prise de note RAM-CPU-GPU : (photo)
 
-discution avec Ange pour son projet
+(discution avec Ange pour son projet)
 
 Recherche et Compréhenssion du MCP server, son utilitée, quelle IA est la plus qualifiée pour m'aider à approfondir mes recherches et expérimentations
 
@@ -335,7 +372,6 @@ Recherche et Compréhenssion du MCP server, son utilitée, quelle IA est la plus
 - **Problèmes rencontrés :**
 
 Quelques soucis de prise en main pour une première, qui devrait ce régler d'ici la fin de semaine en continuant la documentation sur internet (tuto vidéo, écrit).
-
 
 - **Prochaine étape :**
 
@@ -401,10 +437,10 @@ photos carte mentale du projet à ajouter
 
 prise en main de GitHub, assimilation de push and pull 
 
-**Mots clés**
+**Mots clés des premières idées**
 
 AR - Intéraction - jeu - IA - 
-chercher a rendre l'AR plus intéractif, aller plus loin que l'"activation" de vidéo/gif. 
+chercher à rendre l'AR plus intéractif, aller plus loin que l'"activation" de vidéo/gif. 
 comment faire ?
 trouver des ré  ferences cohérentes et pertinente avec ma vision de cette pratique.
 
