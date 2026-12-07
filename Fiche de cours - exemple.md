@@ -37,7 +37,7 @@
 - **Description du projet (environ 150 mots) :**
 edition intéractive des recherches et principes qui explorent les thèmes de l'IA et plus particulièrement de notre "relation" avec elle et imaginer  un avenir vivable et durable a travers des mini-jeu. Revalorisation du tatonnage et de l'echec.
 
-Je voudrais faire trois mini-jeu qui n'ont pas la meme mecanique de jeu mais qui lorsque l'on se trompe dans le premier jeu on obtiens un indice pour le deuxieme jeu (indice sur la facon de jouer car je ne donnerais pas de consigne dans le jeu).
+Je voudrais faire trois mini-jeu qui n'ont pas la même mécanique de jeu mais qui lorsque l'on se trompe dans le premier jeu nous permet d'obtienir un indice pour le deuxieme jeu (indice sur la facon de jouer car je ne donnerais pas de consigne dans le deuxieme jeu).
 
 #### Thématiques de recherche
 
@@ -97,7 +97,16 @@ Modèle 3D en code (si trop complexe Blender)
 Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
 
 
-### JOUR 8 : 04/12/2026 
+### JOUR 9 : 07/12/2026
+
+- **Ce que j'ai fait :**
+- **Problèmes rencontrés :**
+- **Prochaine étape :**
+- **Captures / liens :**
+
+
+
+### JOUR 8 : 04/12/2026 (+ weekend du 05-06/12)
 
 - **Ce que j'ai fait :**
 
@@ -105,6 +114,11 @@ remise en ordre du github
 continuation de l'apprentissage code 
 
 idée du deuxième jeu : 
+file:///C:/Users/margo/Downloads/Game-one.html
+
+- **Problèmes rencontrés :**
+- **Prochaine étape :**
+- **Captures / liens :**
 
 
 ### JOUR 7 : 02/12/2026 

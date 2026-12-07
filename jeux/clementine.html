@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J'ai FAIIIM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;700&display=swap" rel="stylesheet">
+
+
+
+
+<style>
+  :root { --fond:#123d33; --fond-clair:#1b5244; --texte:#fdf3e3; --orange:#ff8a00; --code-fond:#fffaf0; --code-texte:#b84a00; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body {
+    background: #000;
+    color: var(--texte); font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    user-select: none; -webkit-user-select: none;
+  }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #gl.tourne { cursor: grabbing; }
+  #cam { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  #debut { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center; padding: 1.5rem; background: rgba(18,61,51,.94); }
+  #debut p { max-width: 28rem; font-size: 1.1rem; }
+  #erreur { color: #ffb4a0; min-height: 1.5em; }
+  .haut, .bas { text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+  button.second { background: rgba(0,0,0,.4); }
+  .haut { position: fixed; top: 0; left: 0; right: 0; padding: 1.2rem 1rem 0; text-align: center; pointer-events: none; }
+  h1 { margin: 0 0 .3rem; font-size: clamp(1.3rem, 4vw, 2.1rem); letter-spacing: -0.02em; }
+  .aide { margin: 0; opacity: .75; font-size: .95rem; }
+  .bas { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 1rem 1.2rem; display: flex; justify-content: center; align-items: center; gap: .8rem; flex-wrap: wrap; }
+  #progression { font-variant-numeric: tabular-nums; opacity: .9; min-width: 9.5rem; text-align: center; }
+  button {
+    font: inherit; font-weight: 700; color: var(--fond); background: var(--orange);
+    border: 0; border-radius: 999px; padding: .5rem 1.1rem; cursor: pointer;
+  }
+  button.second { background: transparent; color: var(--texte); box-shadow: inset 0 0 0 2px rgba(253,243,227,.5); }
+  button:hover { filter: brightness(1.1); }
+  button:focus-visible { outline: 3px solid var(--texte); outline-offset: 2px; }
+  .code { position: fixed; left: 0; right: 0; bottom: 18%; display: grid; place-items: center; pointer-events: none; }
+  .code span {
+    background: var(--code-fond); color: var(--code-texte);
+    font: 700 clamp(1.3rem, 6vw, 2.3rem)/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: .08em; padding: .6em .9em; border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.4);
+    opacity: 0; transform: scale(.85);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.2,1.4,.4,1);
+  }
+  .code.visible span { opacity: 1; transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) { .code span { transition: none; } }
+</style>
+
+
+</head>
+<body>
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="gl"></canvas>
+
+  <div class="haut">
+    <h1>Épluche la clémentine pour trouver le code</h1>
+    <p class="aide" id="aide">Attrape la peau en haut du fruit et tire-la vers le bas. Glisse à côté du fruit pour le tourner.</p>
+  </div>
+
+  <div id="debut"><div>
+    <p>Montre ton cercle noir à la caméra : la clémentine apparaîtra dessus.</p>
+    <button id="go" type="button">Activer la caméra</button>
+    <p id="erreur"></p>
+  </div></div>
+
+  <div class="code" id="code"><span id="codeText"></span></div>
+
+  <div class="bas">
+    <span id="progression">Épluché : 0 %</span>
+    <button id="mode" class="second" type="button">Mode : éplucher</button>
+    <button id="reset" type="button">Recommencer</button>
+  </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  // ====== À MODIFIER ======
+  const CODE   = "CLEM-2026"; // ton code secret
+  const SEUIL  = 0.92;        // part de peau à enlever pour révéler le code (0 à 1)
+  const TAILLE = 1.15;        // taille du fruit par rapport au cercle détecté
+  const CAM_Z = 6;            // distance de la caméra 3D
+  // ====== ENCHAÎNEMENT DES JEUX ======
+  const PAGE_COMBAT = "Game-one.html";   // fichier du jeu de combat (dans le même dossier)
+  const DELAI_RETOUR = 4000;  // ms pendant lesquelles on voit le code avant de retourner au combat
+  // ========================
+
+  const R = 1, FLAT = 0.9;     // rayon et aplatissement du fruit
+  const NU = 8;                // nombre de bandes de peau autour du fruit
+  const TAU = Math.PI * 2;
+  const V3 = THREE.Vector3;
+
+  const canvas = document.getElementById("gl");
+  const progression = document.getElementById("progression");
+  const codeBox = document.getElementById("code");
+  document.getElementById("codeText").textContent = CODE;
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x1b5244, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(3, 4, 5); scene.add(sun);
+  const rim = new THREE.DirectionalLight(0xffb066, 0.5); rim.position.set(-4, 2, -3); scene.add(rim);
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.position.set(0, 0, CAM_Z);
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // ---------- Textures ----------
+  function canvasTex(w, h, draw, srgb) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    draw(c.getContext("2d"), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+    if (srgb) t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  const peelMap = canvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#f48a06"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 260; i++) {
+      const x = rnd(0, w), y = rnd(0, h), r = rnd(40, 120);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const c = Math.random() < 0.5 ? "255,175,50" : "190,70,0";
+      g.addColorStop(0, `rgba(${c},.12)`); g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    for (let i = 0; i < 9000; i++) {
+      const x = rnd(0, w), y = rnd(0, h), r = rnd(0.8, 2.2);
+      ctx.fillStyle = "rgba(140,45,0,.25)";
+      ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.strokeStyle = "rgba(255,205,120,.2)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(x, y, r + 1.2, 0, TAU); ctx.stroke();
+    }
+  }, true);
+
+  const peelBump = canvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#999"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 9000; i++) {
+      ctx.fillStyle = "rgba(20,20,20,.6)";
+      ctx.beginPath(); ctx.arc(rnd(0, w), rnd(0, h), rnd(1, 2.6), 0, TAU); ctx.fill();
+    }
+  }, false);
+
+  const SEG = 10;
+  const fleshMap = canvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#fff0d3"; ctx.fillRect(0, 0, w, h);
+    const gap = w * 0.007;
+    for (let i = 0; i < SEG; i++) {
+      const x0 = (i * w) / SEG, x1 = ((i + 1) * w) / SEG;
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, "#ff9412"); g.addColorStop(0.5, "#ffb83c"); g.addColorStop(1, "#ff9412");
+      ctx.fillStyle = g; ctx.fillRect(x0 + gap, 0, x1 - x0 - 2 * gap, h);
+    }
+    for (let i = 0; i < 6000; i++) {
+      const x = rnd(0, w), y = rnd(0, h);
+      ctx.strokeStyle = Math.random() < 0.5 ? "rgba(255,230,140,.28)" : "rgba(220,100,0,.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + rnd(-2, 2), y + rnd(10, 40)); ctx.stroke();
+    }
+  }, true);
+
+  const fleshBump = canvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#000"; ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < SEG; i++) {
+      const x0 = (i * w) / SEG, x1 = ((i + 1) * w) / SEG;
+      const g = ctx.createLinearGradient(x0, 0, x1, 0);
+      g.addColorStop(0, "#222"); g.addColorStop(0.5, "#ddd"); g.addColorStop(1, "#222");
+      ctx.fillStyle = g; ctx.fillRect(x0 + 3, 0, x1 - x0 - 6, h);
+    }
+  }, false);
+
+  // ---------- Fruit ----------
+  const fruit = new THREE.Group();
+  scene.add(fruit);
+
+  const fleshGeo = new THREE.SphereGeometry(0.93, 64, 48); fleshGeo.scale(1, FLAT, 1);
+  fruit.add(new THREE.Mesh(fleshGeo, new THREE.MeshStandardMaterial({
+    map: fleshMap, bumpMap: fleshBump, bumpScale: 3, roughness: 0.4
+  })));
+  const stem = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.05, 0.07, 0.12, 12),
+    new THREE.MeshStandardMaterial({ color: 0xf0e0b0, roughness: 0.8 })
+  );
+  stem.position.y = 0.82; fruit.add(stem);
+
+  const hitSphere = new THREE.Mesh(
+    new THREE.SphereGeometry(R + 0.02, 32, 24).scale(1, FLAT, 1),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  fruit.add(hitSphere);
+
+
+
+  // ---------- Peau : des bandes de pôle à pôle ----------
+  const NR = 24, NC = 6;                       // lignes le long d'une bande, colonnes en largeur
+  const SEGLEN = 0.95 * Math.PI * R / NR;      // longueur de peau entre deux lignes
+  const peelMat = new THREE.MeshStandardMaterial({
+    map: peelMap, bumpMap: peelBump, bumpScale: 1.5, roughness: 0.55, side: THREE.DoubleSide
+  });
+  peelMat.onBeforeCompile = (sh) => {          // l'intérieur de la peau est crème
+    sh.fragmentShader = sh.fragmentShader.replace("#include <map_fragment>",
+      "#include <map_fragment>\n if (!gl_FrontFacing) { diffuseColor.rgb = vec3(0.95, 0.8, 0.5); }");
+  };
+  const surf = (i, r, c) => {
+    const phi = ((i + c / NC) / NU) * TAU, th = (r / NR) * Math.PI;
+    return new V3(-R * Math.cos(phi) * Math.sin(th), R * Math.cos(th) * FLAT, R * Math.sin(phi) * Math.sin(th));
+  };
+  let strips = [];
+
+  function buildStrip(i) {
+    const n = (NR + 1) * (NC + 1);
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), idx = [];
+    for (let r = 0; r <= NR; r++) for (let c = 0; c <= NC; c++) {
+      const k = r * (NC + 1) + c, p = surf(i, r, c);
+      const nn = new V3(p.x, p.y / (FLAT * FLAT), p.z).normalize();
+      pos.set([p.x, p.y, p.z], k * 3); nor.set([nn.x, nn.y, nn.z], k * 3);
+      uv[k * 2] = (i + c / NC) / NU; uv[k * 2 + 1] = 1 - r / NR;
+      if (r < NR && c < NC) idx.push(k, k + NC + 1, k + 1, k + 1, k + NC + 1, k + NC + 2);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+    geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    const mesh = new THREE.Mesh(geo, peelMat);
+    mesh.frustumCulled = false;
+    fruit.add(mesh);
+    const base = [];
+    for (let r = 0; r <= NR; r++) base.push(surf(i, r, NC / 2));
+    return { mesh, base, pos0: pos.slice(), m: 0, active: false,
+             p: base.map((v) => v.clone()), q: base.map((v) => v.clone()) };
+  }
+  function buildPeel() { strips = []; for (let i = 0; i < NU; i++) strips.push(buildStrip(i)); }
+  function clearPeel() { strips.forEach((s) => { fruit.remove(s.mesh); s.mesh.geometry.dispose(); }); strips = []; }
+
+  // Le bout de peau libre est une corde (Verlet) accrochée à la charnière, sur le fruit
+  const tmp = new V3();
+  function simStrip(s, g, target) {
+    const k = Math.ceil(s.m), P = s.p, Q = s.q;
+    for (let r = k; r <= NR; r++) { P[r].copy(s.base[r]); Q[r].copy(s.base[r]); }
+    for (let r = 0; r < k; r++) {
+      tmp.copy(P[r]).sub(Q[r]).multiplyScalar(0.97).add(g);
+      Q[r].copy(P[r]); P[r].add(tmp);
+    }
+    for (let it = 0; it < 10; it++) {
+      for (let r = 1; r < k; r++) { tmp.copy(P[r - 1]).add(P[r + 1]).multiplyScalar(0.5); P[r].lerp(tmp, 0.1); }
+      for (let r = 0; r < k; r++) {
+        const a = P[r], b = P[r + 1];
+        tmp.copy(b).sub(a);
+        const len = tmp.length() || 1e-6, f = (len - SEGLEN) / len;
+        if (r + 1 < k) { a.addScaledVector(tmp, f / 2); b.addScaledVector(tmp, -f / 2); }
+        else a.addScaledVector(tmp, f);
+      }
+      if (target) P[0].copy(target);
+      for (let r = 0; r < k; r++) {           // la peau ne traverse pas le fruit
+        const p = P[r], y = p.y / FLAT, l = Math.hypot(p.x, y, p.z);
+        if (l < 1.04) { const f = 1.04 / l; p.x *= f; p.y = y * f * FLAT; p.z *= f; }
+      }
+    }
+  }
+  function updateStrip(s) {
+    const k = Math.ceil(s.m), attr = s.mesh.geometry.attributes.position, pos = attr.array, o = s.pos0;
+    for (let r = 0; r <= NR; r++) for (let c = 0; c <= NC; c++) {
+      const j = (r * (NC + 1) + c) * 3;
+      if (r < k) {
+        pos[j] = s.p[r].x + o[j] - s.base[r].x;
+        pos[j + 1] = s.p[r].y + o[j + 1] - s.base[r].y;
+        pos[j + 2] = s.p[r].z + o[j + 2] - s.base[r].z;
+      } else { pos[j] = o[j]; pos[j + 1] = o[j + 1]; pos[j + 2] = o[j + 2]; }
+    }
+    attr.needsUpdate = true;
+    s.mesh.geometry.computeVertexNormals();
+  }
+
+  // ---------- Interaction ----------
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function ray(x, y) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+  }
+  function pick(x, y) {
+    ray(x, y);
+    const hit = raycaster.intersectObject(hitSphere)[0];
+    return hit ? fruit.worldToLocal(hit.point.clone()) : null;
+  }
+  // Point (dans le repère du fruit) où la main tient le bout de peau, juste au-dessus de la surface
+  function handlePoint(x, y) {
+    ray(x, y);
+    fruit.updateMatrixWorld();
+    const inv = new THREE.Matrix4().copy(fruit.matrixWorld).invert();
+    const o = raycaster.ray.origin.clone().applyMatrix4(inv);
+    const d = raycaster.ray.direction.clone().transformDirection(inv);
+    const b = o.dot(d), disc = b * b - (o.dot(o) - 1.12 * 1.12);
+    if (disc >= 0) return o.addScaledVector(d, -b - Math.sqrt(disc));
+    return o.addScaledVector(d, -b).setLength(1.12);
+  }
+  function fruitPx() {
+    return canvas.clientHeight * 2 * R * fruit.scale.x / (2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  }
+  // Direction (à l'écran) dans laquelle la bande se décolle
+  function screenDir(s) {
+    const k = Math.min(NR - 1, Math.floor(s.m)), w = canvas.clientWidth, h = canvas.clientHeight;
+    const pr = (v) => { const p = fruit.localToWorld(v.clone()).project(camera); return new THREE.Vector2((p.x * 0.5 + 0.5) * w, (-p.y * 0.5 + 0.5) * h); };
+    const d = pr(s.base[k + 1]).sub(pr(s.base[k]));
+    return d.length() < 1 ? new THREE.Vector2(0, 1) : d.normalize();
+  }
+
+  let mode = "peel", action = null, last = null, fini = false, grab = null;
+  const spin = new THREE.Vector2();
+  function rotate(dx, dy) {
+    const qy = new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), dx);
+    const qx = new THREE.Quaternion().setFromAxisAngle(new V3(1, 0, 0), dy);
+    fruit.quaternion.premultiply(qy).premultiply(qx);
+  }
+
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", (e) => {
+    if (!fruit.visible) return;
+    canvas.setPointerCapture(e.pointerId);
+    last = { x: e.clientX, y: e.clientY };
+    const forceRotate = e.button === 2 || e.shiftKey || mode === "rotate" || fini;
+    const p = forceRotate ? null : pick(e.clientX, e.clientY);
+    if (p) {
+      const i = Math.floor((((Math.atan2(p.z, -p.x) % TAU) + TAU) % TAU) / TAU * NU);
+      const th = Math.atan2(Math.hypot(p.x, p.z), p.y / FLAT);
+      const s = strips[i];
+      if (s.m < NR - 0.5 && (s.m > 0 || th < 0.9)) {   // on attrape le haut d'une bande
+        action = "peel"; s.active = true;
+        grab = { s, T: handlePoint(e.clientX, e.clientY) };
+        return;
+      }
+    }
+    action = "rotate"; spin.set(0, 0);
+    canvas.classList.add("tourne");
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!action) return;
+    const dx = e.clientX - last.x, dy = e.clientY - last.y;
+    if (action === "rotate") {
+      const rx = dx * 0.008, ry = dy * 0.008;
+      rotate(rx, ry); spin.set(rx, ry);
+    } else {
+      const s = grab.s, d = screenDir(s);
+      grab.T = handlePoint(e.clientX, e.clientY);
+      s.m = Math.min(NR, s.m + Math.max(0, dx * d.x + dy * d.y) / fruitPx() * NR * 0.7);
+      mesurer();
+    }
+    last = { x: e.clientX, y: e.clientY };
+  });
+  const stop = () => { action = null; grab = null; canvas.classList.remove("tourne"); };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+
+  // ---------- Progression ----------
+  function mesurer() {
+    const part = strips.reduce((t, s) => t + s.m, 0) / (NU * NR);
+    progression.textContent = "Épluché : " + Math.min(100, Math.round((part / SEUIL) * 100)) + " %";
+    if (part >= SEUIL && !fini) terminer();
+  }
+  function terminer() {
+    fini = true; grab = null;
+    setTimeout(() => { if (fini) codeBox.classList.add("visible"); }, 900);
+    progression.textContent = "Bravo, voilà ton code ! Retour au combat…";
+    setTimeout(() => { if (fini) aller(PAGE_COMBAT); }, 900 + DELAI_RETOUR);
+  }
+  function aller(page) {                       // passe à l'autre jeu en libérant la caméra
+    try { sessionStorage.setItem("cycle", "1"); } catch (e) {}
+    if (video.srcObject) video.srcObject.getTracks().forEach((t) => t.stop());
+    location.href = page;
+  }
+
+  function remettreAZero() { fruit.quaternion.setFromEuler(new THREE.Euler(0.5, 0, 0)); spin.set(0, 0); }
+
+  document.getElementById("reset").addEventListener("click", () => {
+    fini = false; grab = null; codeBox.classList.remove("visible");
+    clearPeel(); buildPeel(); remettreAZero();
+    progression.textContent = "Épluché : 0 %";
+  });
+  const modeBtn = document.getElementById("mode");
+  modeBtn.addEventListener("click", () => {
+    mode = mode === "peel" ? "rotate" : "peel";
+    modeBtn.textContent = "Mode : " + (mode === "peel" ? "éplucher" : "tourner");
+  });
+
+  // ---------- Boucle ----------
+  const clock = new THREE.Clock();
+  function loop() {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    suivreCercle(dt);
+    if (!action) { rotate(spin.x, spin.y); spin.multiplyScalar(Math.pow(0.04, dt)); }
+    const g = new V3(0, -0.004, 0).applyQuaternion(fruit.quaternion.clone().invert());  // gravité vue du fruit
+    for (const s of strips) {
+      if (fini && s.m < NR) { s.active = true; s.m = Math.min(NR, s.m + 10 * dt); }
+      if (!s.active) continue;
+      let tgt = null;
+      if (grab && grab.s === s && grab.T) {
+        const k = Math.ceil(s.m), H = s.base[k], max = SEGLEN * k * 0.98;
+        tgt = grab.T.clone();
+        const d = tgt.distanceTo(H);
+        if (d > max) tgt.sub(H).multiplyScalar(max / d).add(H);
+      }
+      simStrip(s, g, tgt);
+      updateStrip(s);
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- Caméra + détection du cercle noir ----------
+  const video = document.getElementById("cam");
+  const aide = document.getElementById("aide");
+  const AIDE_JEU = aide.textContent;
+  const DEBUG = location.search.includes("debug");   // ajoute ?debug à l'adresse pour voir ce que « voit » le détecteur
+  const DW = 192; let DH = 144;
+  const dcan = document.createElement("canvas");
+  const dctx = dcan.getContext("2d", { willReadFrequently: true });
+  let dbg = null;
+  if (DEBUG) {
+    dbg = document.createElement("canvas"); dbg.width = DW; dbg.height = DH;
+    dbg.style.cssText = "position:fixed;left:8px;bottom:70px;width:192px;border:2px solid #fff;z-index:9;pointer-events:none";
+    document.body.appendChild(dbg);
+  }
+  let mirror = true, camOn = false, lastDetect = 0, cible = null, aff = null, lost = 0, etat = "";
+
+  document.getElementById("go").addEventListener("click", async () => {
+    const err = document.getElementById("erreur");
+    try {
+      if (!navigator.mediaDevices) throw new Error("la caméra demande une page en https (ou localhost).");
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false
+      });
+      video.srcObject = stream; await video.play();
+      mirror = stream.getVideoTracks()[0].getSettings().facingMode !== "environment";
+      video.style.transform = mirror ? "scaleX(-1)" : "none";
+      DH = Math.round(DW * video.videoHeight / video.videoWidth);
+      dcan.width = DW; dcan.height = DH;
+      if (dbg) dbg.height = DH;
+      camOn = true;
+      document.getElementById("debut").style.display = "none";
+      aide.textContent = "Je cherche le cercle noir… montre-le à la caméra.";
+    } catch (e) { err.textContent = "Caméra indisponible : " + e.message; }
+  });
+
+  // Cherche un disque / anneau noir : seuil d'Otsu, composantes connexes, test de circularité
+  function detecter() {
+    dctx.drawImage(video, 0, 0, DW, DH);
+    const px = dctx.getImageData(0, 0, DW, DH).data, n = DW * DH;
+    const g = new Uint8Array(n), hist = new Uint32Array(256);
+    for (let i = 0; i < n; i++) {
+      const v = (px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114) | 0;
+      g[i] = v; hist[v]++;
+    }
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let wB = 0, sB = 0, best = 0, t = 80;
+    for (let i = 0; i < 256; i++) {
+      wB += hist[i]; if (!wB) continue;
+      const wF = n - wB; if (!wF) break;
+      sB += i * hist[i];
+      const mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF);
+      if (v > best) { best = v; t = i; }
+    }
+    t = Math.max(40, Math.min(120, t));
+    const mask = new Uint8Array(n);
+    for (let i = 0; i < n; i++) mask[i] = g[i] < t ? 1 : 0;
+    if (dbg) {
+      const im = dctx.createImageData(DW, DH);
+      for (let i = 0; i < n; i++) { const v = mask[i] ? 0 : 255; im.data.set([v, v, v, 255], i * 4); }
+      dbg.getContext("2d").putImageData(im, 0, 0);
+    }
+    const at = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < DW && y < DH && mask[y * DW + x] === 1; };
+    const seen = new Uint8Array(n), stack = new Int32Array(n);
+    let res = null;
+    for (let st = 0; st < n; st++) {
+      if (!mask[st] || seen[st]) continue;
+      let sp = 0, area = 0, x0 = DW, x1 = 0, y0 = DH, y1 = 0;
+      stack[sp++] = st; seen[st] = 1;
+      while (sp) {
+        const p = stack[--sp], x = p % DW, y = (p / DW) | 0;
+        area++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && mask[p - 1] && !seen[p - 1]) { seen[p - 1] = 1; stack[sp++] = p - 1; }
+        if (x < DW - 1 && mask[p + 1] && !seen[p + 1]) { seen[p + 1] = 1; stack[sp++] = p + 1; }
+        if (y > 0 && mask[p - DW] && !seen[p - DW]) { seen[p - DW] = 1; stack[sp++] = p - DW; }
+        if (y < DH - 1 && mask[p + DW] && !seen[p + DW]) { seen[p + DW] = 1; stack[sp++] = p + DW; }
+      }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1;
+      if (area < 60 || area > n * 0.5 || w < 10 || h < 10 || w / h < 0.7 || w / h > 1.43) continue;
+      const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, r = (w + h) / 4, ratio = area / (Math.PI * r * r);
+      if (ratio < 0.12 || ratio > 1.12) continue;
+      let dedans = 0, dehors = 0;                    // le bord doit être noir, juste au-delà il doit être clair
+      for (let a = 0; a < 24; a++) {
+        const c = Math.cos(a * Math.PI / 12), sn = Math.sin(a * Math.PI / 12);
+        if (at(cx + c * r * 0.92, cy + sn * r * 0.92)) dedans++;
+        if (!at(cx + c * r * 1.2, cy + sn * r * 1.2)) dehors++;
+      }
+      if (dedans >= 19 && dehors >= 19 && (!res || r > res.r)) res = { x: cx, y: cy, r };
+    }
+    return res;
+  }
+
+  // Coordonnées de la vidéo → pixels de l'écran (la vidéo est en object-fit: cover, parfois en miroir)
+  function versEcran(p) {
+    const W = innerWidth, H = innerHeight, vw = video.videoWidth, vh = video.videoHeight;
+    const k = Math.max(W / vw, H / vh);
+    let x = (W - vw * k) / 2 + p.x * k;
+    return { x: mirror ? W - x : x, y: (H - vh * k) / 2 + p.y * k, r: p.r * k };
+  }
+
+  function dire(e, texte) { if (etat !== e) { etat = e; aide.textContent = texte; } }
+
+  function suivreCercle(dt) {
+    if (!camOn) return;
+    const now = performance.now();
+    if (now - lastDetect > 70 && video.readyState >= 2) {
+      lastDetect = now;
+      const d = detecter();
+      if (d) {
+        const k = video.videoWidth / DW; d.x *= k; d.y *= k; d.r *= k;
+        cible = cible ? { x: cible.x + (d.x - cible.x) * 0.5, y: cible.y + (d.y - cible.y) * 0.5, r: cible.r + (d.r - cible.r) * 0.5 } : d;
+        lost = 0;
+      } else lost++;
+    }
+    if (!cible) return;
+    const sc = versEcran(cible), f = 1 - Math.exp(-dt * 14);
+    aff = aff ? { x: aff.x + (sc.x - aff.x) * f, y: aff.y + (sc.y - aff.y) * f, r: aff.r + (sc.r - aff.r) * f } : sc;
+    // on pose le fruit sur le plan z = 0, à l'endroit où l'on voit le cercle, à la taille du cercle
+    const W = innerWidth, H = innerHeight;
+    const dir = new THREE.Vector3((aff.x / W) * 2 - 1, -(aff.y / H) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
+    fruit.position.copy(camera.position).addScaledVector(dir, CAM_Z / -dir.z);
+    fruit.scale.setScalar(aff.r * (2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / H) * TAILLE);
+    fruit.visible = true;
+    if (lost > 25) dire("perdu", "Cercle perdu : le jeu reste en place, remontre-le pour le recaler.");
+    else dire("jeu", AIDE_JEU);
+  }
+
+  fruit.visible = false;
+  buildPeel();
+  remettreAZero();
+  loop();
+  // Arrivé depuis l'autre jeu : on relance la caméra tout seul (sinon, le bouton reste affiché)
+  try { if (sessionStorage.getItem("cycle")) setTimeout(() => document.getElementById("go").click(), 400); } catch (e) {}
+</script>
+</body>
+</html>

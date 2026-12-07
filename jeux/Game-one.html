@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+
+<title>Dessine pour te défendre</title>
+
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #000; color: #fdf3e3;
+    font-family: system-ui, sans-serif; user-select: none; -webkit-user-select: none; }
+  #cam, #jeu { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #cam { object-fit: cover; }
+  #jeu { pointer-events: none; }
+  .haut { position: fixed; top: 0; left: 0; right: 0; padding: 1rem; text-align: center; pointer-events: none;
+    text-shadow: 0 1px 6px #000; font-weight: 700; font-size: clamp(1rem, 3.6vw, 1.5rem); }
+  #statut { display: block; margin-top: .3rem; font-size: .8em; font-weight: 400; opacity: .85; }
+  #ecran { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; text-align: center;
+    padding: 1.5rem; background: rgba(20,20,40,.94); }
+  #ecran p { max-width: 28rem; font-size: 1.25rem; font-weight: 700; }
+  #erreur { color: #ffb4a0; min-height: 1.5em; font-weight: 400 !important; font-size: 1rem !important; }
+  button { font: inherit; font-weight: 700; color: #1a1a2e; background: #ff8a00; border: 0; border-radius: 999px;
+    padding: .6rem 1.4rem; cursor: pointer; }
+  #rejouer { position: fixed; left: 50%; bottom: 12%; transform: translateX(-50%); display: none; z-index: 4; }
+</style>
+
+</head>
+<body>
+  <video id="cam" playsinline muted autoplay></video>
+  <canvas id="jeu"></canvas>
+
+  <div class="haut">Dessine des formes géométriques simples pour te défendre.<span id="statut"></span></div>
+  <button id="rejouer" type="button">Rejouer</button>
+
+  <div id="ecran"><div>
+    <p>Dessine des formes géométriques simples pour te défendre.</p>
+    <button id="go" type="button">Jouer</button>
+    <p id="erreur"></p>
+  </div></div>
+
+<script>
+  // ====== RÈGLES DU JEU ======
+  const ENNEMI_PV = 10;        // points de vie de l'ennemi
+  const JOUEUR_PV = 5;         // points de vie du joueur
+  const DEGATS_EPEE = 3;       // rectangle : dégâts de l'épée
+  const SOIN_CLEMENTINE = 1;   // cercle : points de vie rendus à l'ennemi
+  const BOUCLIER_MAX = 1;      // carré : nombre d'attaques bloquées en réserve
+  const TEMPS_CHARGE = 7;      // secondes que met l'ennemi pour arriver sur toi
+  // ====== ENCHAÎNEMENT DES JEUX ======
+  const PAGE_CLEMENTINE = "clementine.html";  // fichier du jeu de la clémentine (dans le même dossier)
+  const DELAI_DEFAITE = 2500;  // ms d'écran « Perdu » avant de passer à la clémentine
+  // ====== RECONNAISSANCE DES FORMES ======
+  const CW = 480;              // largeur de l'image analysée
+  const CONFIRM = 3;           // nombre d'analyses de suite pour valider une forme
+  const CONTRASTE = 14;        // à quel point un trait doit être plus sombre que la feuille autour (0-255)
+  const SEUIL_REMPLISSAGE = 0.85; // au-dessus : carré/rectangle ; en dessous : cercle (un cercle remplit ~0,78 de son cadre)
+  const RATIO_CARRE = 1.2;     // longueur/largeur max pour un carré
+  const RATIO_RECT = 1.45;     // longueur/largeur min pour un rectangle (entre les deux : ignoré)
+  // ========================================
+
+  const DEBUG = location.search.includes("debug");
+  const video = document.getElementById("cam"), jeu = document.getElementById("jeu"), ctx = jeu.getContext("2d");
+  const statut = document.getElementById("statut"), rejouer = document.getElementById("rejouer");
+  let W = 0, H = 0;
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    jeu.width = W * dpr; jeu.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  // ---------- État du jeu ----------
+  const G = { actif: false };
+  const fx = [];
+  function reset() {
+    Object.assign(G, { ep: ENNEMI_PV, jp: JOUEUR_PV, bouclier: 0, t: 0.05, recul: false, fin: null, secousse: 0, flash: 0 });
+    fx.length = 0;
+  }
+  reset();
+
+  const ennemi = () => ({
+    x: W / 2 + Math.sin(performance.now() / 40) * G.secousse * 20, y: H * 0.36 + G.t * H * 0.12,
+    s: Math.min(W, H) * 0.62 * (0.15 + 0.85 * G.t * G.t)
+  });
+
+  function texte(msg, couleur, pos) {
+    fx.push({ dur: 1, draw: (p) => {
+      const q = pos(); ctx.globalAlpha = 1 - p; ctx.fillStyle = couleur; ctx.font = "bold 44px system-ui"; ctx.textAlign = "center";
+      ctx.strokeStyle = "#000"; ctx.lineWidth = 5; ctx.strokeText(msg, q.x, q.y - p * H * 0.12); ctx.fillText(msg, q.x, q.y - p * H * 0.12);
+      ctx.globalAlpha = 1;
+    } });
+  }
+  const surEnnemi = () => { const e = ennemi(); return { x: e.x, y: e.y }; };
+
+  // Rectangle → épée
+  function epee() {
+    fx.push({ dur: 0.5, draw: dessinerEpee, mid: () => {
+      G.ep = Math.max(0, G.ep - DEGATS_EPEE); G.t = Math.max(0.1, G.t - 0.2); G.secousse = 0.4; G.flash = 0.15;
+      texte("-" + DEGATS_EPEE, "#ffe14d", surEnnemi);
+      if (G.ep <= 0) G.fin = "victoire";
+    } });
+  }
+  // Carré → bouclier
+  function bouclier() {
+    if (G.bouclier >= BOUCLIER_MAX) return;
+    G.bouclier++; texte("Bouclier !", "#7cc4ff", () => ({ x: W / 2, y: H * 0.78 }));
+  }
+  // Cercle → clémentine pour l'ennemi
+  function clementine() {
+    fx.push({ dur: 0.9, draw: (p) => { const e = ennemi(); dessinerClementine(W / 2 + (e.x - W / 2) * p, H * 0.9 + (e.y - H * 0.9) * p, 30 + 20 * p); },
+      fin: () => { if (G.fin) return; G.ep = Math.min(ENNEMI_PV, G.ep + SOIN_CLEMENTINE); texte("+" + SOIN_CLEMENTINE, "#7dff8a", surEnnemi); } });
+  }
+  function action(type) {
+    if (!G.actif || G.fin) return;
+    ({ rectangle: epee, carre: bouclier, cercle: clementine })[type]();
+  }
+  addEventListener("keydown", (e) => { const t = { 1: "rectangle", 2: "carre", 3: "cercle" }[e.key]; if (t) action(t); }); // pour tester sans caméra
+
+  function attaque() {
+    if (G.bouclier > 0) { G.bouclier--; texte("BLOQUÉ !", "#7cc4ff", () => ({ x: W / 2, y: H * 0.6 })); }
+    else { G.jp--; G.flash = 0.25; G.rouge = 0.4; texte("Aïe !", "#ff6b6b", () => ({ x: W / 2, y: H * 0.6 })); if (G.jp <= 0) { G.fin = "defaite"; setTimeout(() => aller(PAGE_CLEMENTINE), DELAI_DEFAITE); } }
+    G.recul = true;
+  }
+
+  function maj(dt) {
+    G.secousse = Math.max(0, G.secousse - dt); G.flash = Math.max(0, G.flash - dt); G.rouge = Math.max(0, (G.rouge || 0) - dt);
+    for (let i = fx.length - 1; i >= 0; i--) {
+      const f = fx[i]; f.t = (f.t || 0) + dt;
+      if (!f.m && f.mid && f.t / f.dur >= 0.5) { f.m = 1; f.mid(); }
+      if (f.t >= f.dur) { if (f.fin) f.fin(); fx.splice(i, 1); }
+    }
+    if (!G.actif || G.fin) return;
+    if (G.recul) { G.t -= dt * 1.6; if (G.t <= 0.2) G.recul = false; return; }
+    G.t += dt / TEMPS_CHARGE;
+    if (G.t >= 1) attaque();
+  }
+
+  // ---------- Dessin ----------
+  function dessinerEpee(p) {
+    const px = W / 2, py = H * 0.97, L = H * 0.72, w = L * 0.05, ang = -0.9 + 1.8 * p;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.arc(px, py, L * 0.8, -Math.PI / 2 - 0.9, -Math.PI / 2 + ang); ctx.stroke();
+    ctx.translate(px, py); ctx.rotate(ang); ctx.globalAlpha = p > 0.8 ? (1 - p) / 0.2 : 1;
+    ctx.fillStyle = "#dfe6ee"; ctx.strokeStyle = "#8b97a5"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(w, 0); ctx.lineTo(w, -L * 0.9); ctx.lineTo(0, -L); ctx.lineTo(-w, -L * 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d4a017"; ctx.fillRect(-w * 3.2, -6, w * 6.4, 14);
+    ctx.fillStyle = "#6b4226"; ctx.fillRect(-w * 0.7, 8, w * 1.4, L * 0.14);
+    ctx.restore();
+  }
+  function dessinerBouclier(x, y, s) {
+    ctx.beginPath(); ctx.moveTo(x - s * 0.6, y - s * 0.7); ctx.lineTo(x + s * 0.6, y - s * 0.7); ctx.lineTo(x + s * 0.6, y);
+    ctx.quadraticCurveTo(x + s * 0.6, y + s * 0.6, x, y + s * 0.9); ctx.quadraticCurveTo(x - s * 0.6, y + s * 0.6, x - s * 0.6, y); ctx.closePath();
+    ctx.fillStyle = "rgba(58,123,213,.85)"; ctx.fill(); ctx.strokeStyle = "#cfe3ff"; ctx.lineWidth = 5; ctx.stroke();
+  }
+  function dessinerClementine(x, y, r) {
+    ctx.fillStyle = "#ff8a00"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, 7); ctx.fill();
+    ctx.fillStyle = "#3f8f3a"; ctx.beginPath(); ctx.ellipse(x + r * 0.2, y - r, r * 0.4, r * 0.18, -0.5, 0, 7); ctx.fill();
+  }
+
+  let vues = [], vuesT = 0;
+  const COUL = { rectangle: "#ffe14d", carre: "#7cc4ff", cercle: "#ff9a1f" }, NOM = { rectangle: "Épée", carre: "Bouclier", cercle: "Clémentine" };
+
+  function dessiner() {
+    ctx.clearRect(0, 0, W, H);
+    if (performance.now() - vuesT < 500)                     // formes reconnues sur la feuille
+      for (const v of vues) {
+        ctx.strokeStyle = COUL[v.type]; ctx.lineWidth = 4; ctx.beginPath();
+        if (v.type === "cercle") ctx.arc(v.x, v.y, v.r, 0, 7); else ctx.rect(v.x - v.r, v.y - v.r, v.r * 2, v.r * 2);
+        ctx.stroke(); ctx.fillStyle = COUL[v.type]; ctx.font = "bold 20px system-ui"; ctx.textAlign = "center";
+        ctx.fillText(NOM[v.type], v.x, v.y - v.r - 8);
+      }
+
+    const e = ennemi();                                      // l'ennemi : une grosse forme
+    const pulse = 1 + 0.03 * Math.sin(performance.now() / 150);
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + (i * Math.PI) / 3; ctx.lineTo(e.x + Math.cos(a) * e.s * pulse, e.y + Math.sin(a) * e.s * pulse); }
+    ctx.closePath(); ctx.fillStyle = G.flash > 0 ? "#fff" : "#7a1fa2"; ctx.fill(); ctx.strokeStyle = "#2a0a3a"; ctx.lineWidth = 6; ctx.stroke();
+    const bw = Math.max(80, e.s * 1.3), by = e.y - e.s - 30;  // barre de vie
+    ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(e.x - bw / 2, by, bw, 16);
+    ctx.fillStyle = "#e84a5f"; ctx.fillRect(e.x - bw / 2, by, bw * G.ep / ENNEMI_PV, 16);
+    ctx.fillStyle = "#fff"; ctx.font = "bold 14px system-ui"; ctx.textAlign = "center"; ctx.fillText(G.ep + " / " + ENNEMI_PV, e.x, by - 5);
+
+    for (const f of fx) f.draw(Math.min(1, (f.t || 0) / f.dur));
+
+    ctx.font = "34px serif"; ctx.textAlign = "left";        // vies du joueur et bouclier
+    ctx.fillText("❤️".repeat(Math.max(0, G.jp)) + "🖤".repeat(JOUEUR_PV - Math.max(0, G.jp)), 14, H - 18);
+    if (G.bouclier > 0) dessinerBouclier(W / 2, H * 0.84, Math.min(W, H) * 0.14);
+    if (G.rouge > 0) { ctx.fillStyle = "rgba(255,0,0," + G.rouge + ")"; ctx.fillRect(0, 0, W, H); }
+    if (G.fin) {
+      ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff"; ctx.font = "bold 56px system-ui"; ctx.textAlign = "center";
+      ctx.fillText(G.fin === "victoire" ? "Victoire !" : "Perdu…", W / 2, H / 2);
+      if (G.fin === "defaite") { ctx.font = "bold 22px system-ui"; ctx.fillText("Épluche la clémentine pour revenir au combat…", W / 2, H / 2 + 50); }
+    }
+    rejouer.style.display = G.fin === "victoire" ? "block" : "none";
+  }
+  rejouer.addEventListener("click", reset);
+
+  // ---------- Caméra ----------
+  let mirror = true, camOn = false, cvOK = false;
+  document.getElementById("go").addEventListener("click", async () => {
+    const err = document.getElementById("erreur");
+    try {
+      if (!navigator.mediaDevices) throw new Error("la caméra demande une page en https (ou localhost).");
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } }, audio: false });
+      video.srcObject = stream; await video.play();
+      mirror = stream.getVideoTracks()[0].getSettings().facingMode !== "environment";
+      video.style.transform = mirror ? "scaleX(-1)" : "none";
+      camOn = true; document.getElementById("ecran").style.display = "none";
+    } catch (e) { err.textContent = "Caméra indisponible : " + e.message; return; }
+    cvOK = true; reset(); G.actif = true;
+  });
+
+  // Coordonnées de la vidéo → pixels de l'écran (object-fit: cover, parfois en miroir)
+  function versEcran(x, y, r) {
+    const vw = video.videoWidth, vh = video.videoHeight, k = Math.max(W / vw, H / vh), f = vw / CW;
+    const sx = (W - vw * k) / 2 + x * f * k;
+    return { x: mirror ? W - sx : sx, y: (H - vh * k) / 2 + y * f * k, r: r * f * k };
+  }
+
+  // ---------- Reconnaissance des formes (JavaScript pur, sans OpenCV) ----------
+  const ccan = document.createElement("canvas"), cctx = ccan.getContext("2d", { willReadFrequently: true });
+  let dbg = null;
+  if (DEBUG) { dbg = document.createElement("canvas"); dbg.style.cssText = "position:fixed;left:8px;bottom:60px;width:240px;border:2px solid #fff;z-index:9;pointer-events:none"; document.body.appendChild(dbg); }
+  const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
+
+  // Analyse une composante : on remplit l'intérieur du trait, puis on mesure son rectangle englobant minimal
+  function classer(lab, id, g, x0, y0, w, h, CH) {
+    const bw = w + 2, bh = h + 2, ext = new Uint8Array(bw * bh);          // ext = 1 : extérieur de la forme
+    const comp = (lx, ly) => { const x = x0 + lx - 1, y = y0 + ly - 1; return x >= 0 && y >= 0 && x < CW && y < CH && lab[y * CW + x] === id; };
+    const q = [0]; ext[0] = 1;
+    while (q.length) {
+      const p = q.pop(), lx = p % bw, ly = (p / bw) | 0;
+      for (let k = 0; k < 4; k++) {
+        const nx = lx + DX[k], ny = ly + DY[k]; if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue;
+        const j = ny * bw + nx; if (!ext[j] && !comp(nx, ny)) { ext[j] = 1; q.push(j); }
+      }
+    }
+    let area = 0, ink = 0, nInk = 0; const bx = [], by = [];
+    for (let ly = 1; ly < bh - 1; ly++) for (let lx = 1; lx < bw - 1; lx++) {
+      const j = ly * bw + lx; if (ext[j]) continue;
+      area++;
+      if (comp(lx, ly)) { ink += g[(y0 + ly - 1) * CW + x0 + lx - 1]; nInk++; }
+      if (ext[j - 1] || ext[j + 1] || ext[j - bw] || ext[j + bw]) { bx.push(lx); by.push(ly); }
+    }
+    if (!nInk || area < 300) return null;
+    // le fond autour de la forme doit être nettement plus clair que le trait (sinon : bord de feuille, ombre…)
+    const mx = w * 0.15 + 6, my = h * 0.15 + 6; let o = 0;
+    for (const [a, b] of [[0, 0], [.5, 0], [1, 0], [0, .5], [1, .5], [0, 1], [.5, 1], [1, 1]]) {
+      const x = Math.max(0, Math.min(CW - 1, Math.round(x0 - mx + a * (w + 2 * mx)))), y = Math.max(0, Math.min(CH - 1, Math.round(y0 - my + b * (h + 2 * my))));
+      o += g[y * CW + x];
+    }
+    if (o / 8 - ink / nInk < 40) return null;
+    let best = null;                                                      // rectangle englobant d'aire minimale
+    for (let a = 0; a < 90; a += 5) {
+      const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
+      let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+      for (let i = 0; i < bx.length; i++) {
+        const u = bx[i] * c + by[i] * s, v = -bx[i] * s + by[i] * c;
+        if (u < u0) u0 = u; if (u > u1) u1 = u; if (v < v0) v0 = v; if (v > v1) v1 = v;
+      }
+      const ww = u1 - u0 + 1, hh = v1 - v0 + 1; if (!best || ww * hh < best.a) best = { a: ww * hh, w: ww, h: hh };
+    }
+    const fill = area / best.a, ratio = Math.max(best.w, best.h) / Math.min(best.w, best.h);
+    let type = null;
+    if (fill >= SEUIL_REMPLISSAGE) type = ratio <= RATIO_CARRE ? "carre" : ratio >= RATIO_RECT ? "rectangle" : null;
+    else if (fill >= 0.68 && ratio <= 1.3) type = "cercle";
+    if (DEBUG) console.log("forme : remplissage", fill.toFixed(2), "ratio", ratio.toFixed(2), "→", type);
+    return type && { type, x: x0 + w / 2, y: y0 + h / 2, r: (w + h) / 4 };
+  }
+
+  function detecterFormes() {
+    const CH = Math.round(CW * video.videoHeight / video.videoWidth), n = CW * CH;
+    if (ccan.width !== CW || ccan.height !== CH) { ccan.width = CW; ccan.height = CH; }
+    cctx.drawImage(video, 0, 0, CW, CH);
+    const px = cctx.getImageData(0, 0, CW, CH).data, g = new Uint8Array(n);
+    for (let i = 0; i < n; i++) g[i] = (px[i * 4] * 0.299 + px[i * 4 + 1] * 0.587 + px[i * 4 + 2] * 0.114) | 0;
+    // un trait = un pixel nettement plus sombre que la moyenne de son voisinage (image intégrale)
+    const S = CW + 1, I = new Uint32Array(S * (CH + 1)), mask = new Uint8Array(n), K = 12;
+    for (let y = 0; y < CH; y++) { let row = 0; for (let x = 0; x < CW; x++) { row += g[y * CW + x]; I[(y + 1) * S + x + 1] = I[y * S + x + 1] + row; } }
+    for (let y = 0; y < CH; y++) {
+      const y0 = Math.max(0, y - K), y1 = Math.min(CH, y + K + 1);
+      for (let x = 0; x < CW; x++) {
+        const x0 = Math.max(0, x - K), x1 = Math.min(CW, x + K + 1);
+        const m = (I[y1 * S + x1] - I[y0 * S + x1] - I[y1 * S + x0] + I[y0 * S + x0]) / ((x1 - x0) * (y1 - y0));
+        if (g[y * CW + x] < m - CONTRASTE) mask[y * CW + x] = 1;
+      }
+    }
+    if (dbg) {
+      dbg.width = CW; dbg.height = CH; const im = new ImageData(CW, CH);
+      for (let i = 0; i < n; i++) { const v = mask[i] ? 0 : 255; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = v; im.data[i * 4 + 3] = 255; }
+      dbg.getContext("2d").putImageData(im, 0, 0);
+    }
+    const lab = new Int32Array(n), stack = new Int32Array(n), out = []; let id = 0;
+    for (let st = 0; st < n; st++) {
+      if (!mask[st] || lab[st]) continue;
+      id++; let sp = 0, cnt = 0, x0 = CW, x1 = 0, y0 = CH, y1 = 0; stack[sp++] = st; lab[st] = id;
+      while (sp) {
+        const p = stack[--sp], x = p % CW, y = (p / CW) | 0; cnt++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x > 0 && mask[p - 1] && !lab[p - 1]) { lab[p - 1] = id; stack[sp++] = p - 1; }
+        if (x < CW - 1 && mask[p + 1] && !lab[p + 1]) { lab[p + 1] = id; stack[sp++] = p + 1; }
+        if (y > 0 && mask[p - CW] && !lab[p - CW]) { lab[p - CW] = id; stack[sp++] = p - CW; }
+        if (y < CH - 1 && mask[p + CW] && !lab[p + CW]) { lab[p + CW] = id; stack[sp++] = p + CW; }
+      }
+      const w = x1 - x0 + 1, h = y1 - y0 + 1;
+      if (cnt < 40 || w < 24 || h < 24 || w > CW * 0.6 || h > CH * 0.6 || x0 < 2 || y0 < 2 || x1 > CW - 3 || y1 > CH - 3) continue;
+      const f = classer(lab, id, g, x0, y0, w, h, CH); if (f) out.push(f);
+    }
+    return out;
+  }
+
+  // Chaque forme dessinée ne compte qu'une fois tant qu'elle reste visible sur la feuille
+  let cands = [], consumed = [], tick = 0;
+  const proche = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < Math.max(30, a.r * 1.5, b.r * 1.5);
+  function traiter(dets) {
+    const now = performance.now(); tick++;
+    for (const d of dets) {
+      const c = consumed.find((e) => proche(e, d));
+      if (c) { Object.assign(c, { x: d.x, y: d.y, r: d.r, t: now }); continue; }
+      const k = cands.find((e) => e.type === d.type && proche(e, d));
+      if (k) {
+        Object.assign(k, { x: d.x, y: d.y, r: d.r, vu: tick }); k.n++;
+        if (k.n >= CONFIRM) { consumed.push({ x: k.x, y: k.y, r: k.r, t: now }); cands.splice(cands.indexOf(k), 1); action(k.type); }
+      } else cands.push({ ...d, n: 1, vu: tick });
+    }
+    cands = cands.filter((e) => e.vu >= tick - 1);
+    consumed = consumed.filter((e) => now - e.t < 1500);
+    vues = dets.map((d) => ({ type: d.type, ...versEcran(d.x, d.y, d.r) })); vuesT = now;
+  }
+
+  function aller(page) {                       // passe à l'autre jeu en libérant la caméra
+    try { sessionStorage.setItem("cycle", "1"); } catch (e) {}
+    if (video.srcObject) video.srcObject.getTracks().forEach((t) => t.stop());
+    location.href = page;
+  }
+
+  // ---------- Boucle ----------
+  let last = performance.now(), lastDetect = 0;
+  function boucle(now) {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (cvOK && camOn && !G.fin && now - lastDetect > 120 && video.readyState >= 2) { lastDetect = now; traiter(detecterFormes()); }
+    maj(dt); dessiner();
+    requestAnimationFrame(boucle);
+  }
+  requestAnimationFrame(boucle);
+  // Arrivé depuis l'autre jeu : on relance la caméra tout seul (sinon, le bouton reste affiché)
+  try { if (sessionStorage.getItem("cycle")) setTimeout(() => document.getElementById("go").click(), 400); } catch (e) {}
+</script>
+</body>
+</html>
