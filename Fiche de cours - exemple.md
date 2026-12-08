@@ -95,9 +95,7 @@ Modèle 3D en code (si trop complexe Blender)
 ## Journal de bord
 
 Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
-
-
-### JOUR 9 : 07/12/2026
+### JJ/MM/AAAA
 
 - **Ce que j'ai fait :**
 - **Problèmes rencontrés :**
@@ -106,17 +104,33 @@ Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
 
 
 
-### JOUR 8 : 04/12/2026 (+ weekend du 05-06/12)
+### JOUR 9 : 07/12/2026
+
+- **Ce que j'ai fait :**
+
+
+- **Problèmes rencontrés :**
+- **Prochaine étape :**
+- **Captures / liens :**
+
+
+
+### JOUR 8 : lundi 04/12/2026 (+ weekend du 05-06/12)
 
 - **Ce que j'ai fait :**
 
 remise en ordre du github
 continuation de l'apprentissage code 
 
-idée du deuxième jeu : 
+idée du deuxième jeu mécanique de jeu: 
 file:///C:/Users/margo/Downloads/Game-one.html
 
 - **Problèmes rencontrés :**
+
+Le samedi et le dimanche j'ai essayé de remmettre en route un ancien téléphone qui n'avait pas la caméra défectueuse pour tenter de refaire un jeux VR sur Unity. image telephone
+
+Malheuresement je ne suis pas parvenu a le réparer suffisament pour en faire en jeu.
+
 - **Prochaine étape :**
 - **Captures / liens :**
 
@@ -355,6 +369,8 @@ Si tu souhaites approfondir un angle précis de ton texte (par exemple la questi
 
 **Premiers test d'interactions**
 
+première idée de jeu - simulation fruit épluché - Dans un premier temps comment l'IA comprend cette action, comment elle l'a met en image
+
 le retour sur expérience de l'épluchage de fruit pour obtenir un code:
 <br>
 En demandant simplement a l'IA d'éplucher un fruit, il ne représente pas cette action comme on l'imagine, en pelant la peau tout de suite. Sa première idée est d'effacer la peau, un peu comme pourrait foncitonner une gomme. Ensuite il desintègre la peau par carrés de textures.
@@ -370,7 +386,7 @@ Finir web site code intéraction d'action "humaine"
 Trier Grands Thèmes
 
 
-**JOUR 3** : pm-25/11/2026
+### JOUR 3 : pm-25/11/2026 ###
 
 - **Ce que j'ai fait :**
 
@@ -392,23 +408,25 @@ Quelques soucis de prise en main pour une première, qui devrait ce régler d'ic
 Me fixer sur idée plus concrète de ce que je veux faire - peut etre réaliser un jeu simple qui sera plus tard compatible AR mais pour l'instant tester les interactions avec les quelles je souhaite explorer l'AR interactif ! (cela me permettra egalement de coder et de me faire une premiere idée du rendu visuel que cela peut donner) (surtout week-end 28-29/ nov)
 
 
-**JOUR 2 : 24/11/2026**
+### JOUR 2 : 24/11/2026 ###
 
 - **Ce que j'ai fait :**
 
 En explorant de nombreux sites internets à la recherche de références sur la réalité augmentée et l'intelligence artificielle(webographie des plus intéréssant en fin de journée) j'ai décidé de me recentrer sur un travail de recherche, de documentation et de reflexion sur l'avenir de notre relation avec L'IA.
-Grâce notament a institute Futur of life qui, de facon tres optimiste, essais de populariser une ia plus éthique, qui dans un monde moins capitaliste pourrait nous permettre d'ameliorer considerablement notre quotidien (soin de maladie incurable, avancées scientifique majeurs,...)
+Grâce notament à institute Futur of life qui, de facon très optimiste, essais de populariser une IA plus éthique, qui dans un monde moins capitaliste pourrait nous permettre d'améliorer considérablement notre quotidien (soin de maladie incurable, avancées scientifique majeurs,...)
 
-Reflexions (pas structurée)
+Réflexions (pas structurée)
 <br>
 Les humains ont toujours chercher à simplifier leur quotidien dès le début de l’humanité mais c’est peut être ce qui causera aussi sa perte…
-l’ia, l’ia generative, l’ia analytique et j’en passe sont des outils formidables sur le papier; elles nous permettent de nous libérer de tâche ingrates, redondantes et pénibles.  
+l’IA, l’IA generative, l’IA analytique et j’en passe sont des outils formidables sur le papier; elles nous permettent de nous libérer de tâche ingrates, redondantes et pénibles.  
 
 Mais n'est ce pas ce qui caractérise l’homme, réfléchir penser trouver des solutions, ou bien ne pas en trouver et partir sur autre chose puis finalement trouver et revenir sur notre idée de départ. C’est peut être ces cheminements de penser qui font de nous des être humain à part entière différents et uniques les uns des autres. 
 
-Apres discution je me suis mise a lire les tutoriels de création d'AR sur Unity. partie qui est pour le moment encore a travailler.
+- **Début de test AR**
 
-forme finale idee :  édition pour mettre en page mes futures recherches + AR à l'intérieur, jeu de piste ? à revoir et perfectionner
+Après discution je me suis mise à lire les tutoriels de création d'AR sur Unity. partie qui est pour le moment encore à travailler.
+
+forme finale idée :  édition pour mettre en page mes futures recherches + AR à l'intérieur, jeu de piste ? à revoir et perfectionner
 
 - **Problèmes rencontrés :**
 
@@ -441,7 +459,7 @@ https://learn.unity.com/tutorial/configure-your-ar-development-environment?signu
 photos carte mentale du projet à ajouter
 
 
-**JOUR 1 : 23/11/2026**
+### JOUR 1 : 23/11/2026 ###
 
 **Prise de note et premières idées**
 <br>
@@ -449,19 +467,14 @@ photos carte mentale du projet à ajouter
 
 <img src="img/notes.jpg" alt="Prise de notes" width="500"> 
 
-prise en main de GitHub, assimilation de push and pull 
+prise en main de GitHub, assimilation de push and pull et base du cours
 
 **Mots clés des premières idées**
 
 AR - Intéraction - jeu - IA - 
 chercher à rendre l'AR plus intéractif, aller plus loin que l'"activation" de vidéo/gif. 
 comment faire ?
-trouver des ré  ferences cohérentes et pertinente avec ma vision de cette pratique.
+Trouver des réferences cohérentes et pertinente avec ma vision de cette pratique.
+S'informer plus en profondeur sur l'avenir de l'IA, développer son avis sur la question et assumer une vision.
 
 
-### JJ/MM/AAAA
-
-- **Ce que j'ai fait :**
-- **Problèmes rencontrés :**
-- **Prochaine étape :**
-- **Captures / liens :**
