@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notre language</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <div id="esprit" aria-hidden="true"></div>
+  <p id="parole" aria-live="polite">Aide L'IA a te comprendre </p>
+  <canvas id="scene" width="640" height="320" aria-label="Le paysage"></canvas>
+  <div id="choix">
+    <button id="go">Ouvrir la caméra</button>
+    <button id="indice" hidden>Un indice</button>
+  </div>
+  <div class="bas">
+    <div>
+      <canvas id="vue" width="480" height="360"></canvas>
+      <p id="etat">La caméra est fermée.</p>
+    </div>
+    <div>
+      <h2>Notre langue</h2>
+      <div id="mots"></div>
+    </div>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

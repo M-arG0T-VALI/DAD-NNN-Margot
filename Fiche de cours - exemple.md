@@ -283,7 +283,7 @@ terminal - avec opencode
 
 - **Problèmes rencontrés :**
 
-Claude échec car uniquement en mode payant donc chercher alternative, (rdv tuteur plastique). lorsque j'utilise OpenCode 
+Je ne peux pas utiliser Claude parce que je n'ai pas l'abonement payant il est possible de l'utiliser dans le terminal uniquement en mode payant donc chercher alternative, (rdv tuteur plastique 1h15). Lorsque j'utilise OpenCode je n'ai pas beaucoup de crédit
 
 - **Prochaine étape :**
 
