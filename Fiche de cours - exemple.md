@@ -13,13 +13,20 @@
 
 **CODE CRÉATIF** 
 
-Je suis capable de coder la partie HTML et CSS simple d'un site web et en capacité de comprendre un code plus complexe lorsque je le lis. Ayant choisi la spécialité NSI (Numérique et Science Informatique) au lycée pour le Bac, je comprends la logique du javascript et suis capable de la traduire en " language humain " 
+Je suis capable de coder la partie HTML et CSS simple d'un site web et en capacité de comprendre un code plus complexe lorsque je le lis. Ayant choisi la spécialité NSI (Numérique et Science Informatique) au lycée pour le Bac, je comprends la logique du javascript et suis capable de la traduire en laguage naturel mais cela reste encore compliqué de l'ecrire de moi même.
+Pour ce qui est de python j'ai un peu plus d'expérience avec puisque que c'était le language que l'on apprenait le plus en cours. Il me reste quelques souvenirs de language SQL.
 
 **GIT ET VERSIONING**
 
+C'est ma première expérience sur GitHub en tant que "créatrice" sur l'application. Il mettait déja arrivé, avant ce cours, d'y récupérer des typos et des bouts de code. J'ai rapidement pris en main le push and pull sur GitHub Desktop et le fonctionnement des repositories.
+
 **INTERACTIVITÉ ET RENDU TEMPS RÉEL**
 
+Avant ce cours je n'avais jamais vraiment fait de rendus en temps réels. Pour ce qui est de l'intéractivité nous avons eu l'occasion d'en voir différentes sorte lors de nos cours : intéraction sonore et rendu de visuels adaptés au son, jeu vidéo, sit web,...
+
 **INSTALLATION ET MISE EN ESPACE**
+
+Lors de mes installations j'aime mettre en scène mes projets pour créer une sorte d'expérience. Je prends souvent le temps de créer des affiches ou des editions autour de mes projets dans lesquelles j'aime résumer mon processus et/ou mes références. Ainsi je ne prends pas la main sur indesign et photoshop. Il est vrai que j'ai un peu de mal a exposé le processus de création et mes expérimentations dans mes installation finale
 
 **PRÉSENTATION ET ARGUMENTATION**
 
