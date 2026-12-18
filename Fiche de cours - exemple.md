@@ -74,41 +74,44 @@ l'intelligence humaine est complexe a définir simplement, elle a un sens difér
 
 Il est important pour moi d'apprendre dès maintenant a être a l'aise avec l'utilisation de l'IA. Je n'aime pas particulièrement l'utiliser dans mes projets, même s'il est vrai que lorsque le prompt est enrichi de références, de plans ou schémas et de maquettes, les résultat obtenus nous offres des bases solides pour la suite. L'IA nous permet de produire plus et d'aller plus vite, c'est indéniable.
 
-Aujourd'hui tout va très vite, notre attention est plus facilement troublée j'ai eu envie de créer une expérience sans objectif précis si ce n'ai créer un moyen de comunication.
-
+Aujourd'hui tout va très vite, notre attention est plus facilement troublée, j'ai eu envie de créer une expérience sans objectif précis si ce n'ai créer un moyen de comunication. Ainsi le joueur est seul face a "l'IA" et ensembles elles echangent et se mettent d'accord sur la définiton des formes.
 
 
 #### Outils et techniques
 
 - **Outils que vous comptez utiliser (logiciels, langages de programmation, etc.) :**
 
-
+HTML, CSS, JS, VScode, Blender, Unity, ARtemplate, suite Adobe.
 - **Techniques spécifiques que vous souhaitez maîtriser ou expérimenter :**
 
 les interactions en Réalité augmentée
 Gameplay connecté
-Modèle 3D en code (si trop complexe Blender)
+Modèle 3D en code (si c'est trop complexe a mettre en place modélisation Blender)
 
 #### Références artistiques
 
 - **Argumentaire expliquant la pertinence de votre projet (environ 150 mots) :**
 
+Mon projet s'appuie sur des références qui montrent comment se comprendre sans mots communs. Au cinéma par exemple, Rencontres du troisième type (Spielberg) et Premier Contact (Villeneuve) imaginent le premier échange avec une intelligence étrangère soit par une suite de notes ou avec des symboles circulaires, répétés et variés jusqu'à obtenir une réponse. C'est le principe de notre jeu, où humain et IA se répondent avec des formes. Dans l'univers du jeu vidéo des jeux comme Chants of Sennaar fait du déchiffrage d'un langage inconnu le cœur du jeu : on comprend par essais et erreurs. Gorogoa et Little Alchemy m'ont inspiré le tâtonnement et la découverte par association, sans score ni chronomètre.
+
+
 
 - **Références artistiques qui inspirent votre travail (livres, artistes, œuvres, etc.) :**
 
+Éric Sadin (Philosophe français), dans ses essais comme La Vie spectrale (2023) 
+Futur of life Institut, pour en avoir + voir au début du journal de bord (tout en bas de la fiche)
 
-
-## Actions
-
-### Présentation orale d'un sujet artistique ou design (documentation de recherche)
-
-// Sujet choisi, membres du groupe, date de passage et lien vers votre présentation :
 
 ### Accrochage de rendu
 
 // Décrivez ce que vous allez présenter et comment vous comptez le mettre en espace :
 
+J'imagine le bureau désorganisé de quelqu'un en train de résoudre un mystère ou de trouver des réponses a des questions 
 
+images /vidéos du rendu :
+
+
+pour le bilan plus d'éléments moodbord : 
 
 ## Planification
 
@@ -120,37 +123,44 @@ Modèle 3D en code (si trop complexe Blender)
   - **Étape 3 :** Semaine 7/12 decembre - dernière semaine - fin de mise en page et impression édition itéractive - réponse aux questions ou non bilan de fin d'intensifs et ouvertures.
 
 
-## Journal de bord
+## Journal de bord : *(la plus récente en haut.)*
 
-Ajoutez une entrée à chaque jour de cours, la plus récente en haut.
-### JJ/MM/AAAA
+### JOUR 11 : 11/12/2026
+
+- **Ce que j'ai fait :** Installation, Impression, aide pour les restitutions des collègues 
+
+- **Problèmes rencontrés :** Problème d'impressions
+
+<video src="img/installation-vid.mp4" width="350" controls muted></video>
+<img src="img/installation.jpg" alt="Prise de notes" width="400"> 
+
+
+### JOUR 10 : 09/12/2026
 
 - **Ce que j'ai fait :**
-- **Problèmes rencontrés :**
-- **Prochaine étape :**
-- **Captures / liens :**
+Tests pseudo-code, finalisation du script de l'IA, 
+
+### JOUR 9 : 08/12/2026
+
+- **Ce que j'ai fait :** Expérimentation suite intéractions
+
+- **Problèmes rencontrés :** Utilisant Claude en free mode je ne peux pas forcément allez aussi vite que voulu pour certaine questions techniques, heureusement ce que je comprends le code je peux me permettre d'avancer sur des parties plus simple
 
 
-
-### JOUR 9 : 07/12/2026
-
-- **Ce que j'ai fait :**
-
-
-- **Problèmes rencontrés :**
-- **Prochaine étape :**
-- **Captures / liens :**
+<img src="img/webdeesign.jpg" alt="Prise de notes" width="400"> 
+<img src="img/perso.jpg" alt="Prise de notes" width="400"> 
+<img src="img/1796930040079 (1).jpg" alt="Prise de notes" width="400"> 
 
 
-
-### JOUR 8 : lundi 04/12/2026 (+ weekend du 05-06/12)
+### JOUR 8 : lundi 07/12/2026 (+ weekend du 05-06/12)
 
 - **Ce que j'ai fait :**
 
 remise en ordre du github
 continuation de l'apprentissage code 
 
-idée du deuxième jeu mécanique de jeu: 
+idée du deuxième jeu mécanique de jeu voir le jeux dans les dossiers join: 
+
 file:///C:/Users/margo/Downloads/Game-one.html
 
 - **Problèmes rencontrés :**
@@ -159,15 +169,11 @@ Le samedi et le dimanche j'ai essayé de remmettre en route un ancien téléphon
 
 Malheuresement je ne suis pas parvenu a le réparer suffisament pour en faire en jeu.
 
-- **Prochaine étape :**
-- **Captures / liens :**
-
-
 ### JOUR 7 : 02/12/2026 
 
 - **Ce que j'ai fait :**
 
-présentation de mi-projet 
+présentation de mi-projet et suite du jeu
 
 ### JOUR 6 : 01/12/2026 
 
@@ -187,7 +193,7 @@ lorsque l'on enleve la feuille le jeu et jouable sur pc avec la souris mais pour
 
 compréhention code clémentine 
 
-cours résumé gemini code jeu clementine lien google texte du cours complet (**/12/2026)
+voici un cours résumé gemini code jeu clementine lien google texte du cours complet (**/12/2026)
 
 un seul fichier HTML utilisant **Three.js** pour la 3D et l'API **Canvas/Webcam** du navigateur pour la réalité augmentée maison.
 
@@ -204,9 +210,6 @@ Avant de plonger dans le code, il faut comprendre que ce jeu superpose **trois c
 
 
 3. **La scène 3D (`<canvas id="gl">`) :** Three.js dessine la clémentine en 3D par-dessus la vidéo, exactement aux coordonnées du cercle détecté, et simule la physique de la peau qui se décolle.
-
-
-
 ---
 
 2. Les boucles au cœur du programme
@@ -220,9 +223,6 @@ Un jeu vidéo n'est rien d'autre qu'une boucle infinie qui dessine des images tr
 
 
 * **La boucle de détection (`while` dans `detecter()`) :** Pour trouver le cercle noir, le code parcourt tous les pixels de l'image vidéo. Dès qu'il trouve un pixel noir, il lance une boucle `while (sp)` (un algorithme de remplissage par pile / *flood fill*) pour regrouper tous les pixels noirs voisins et vérifier si la forme obtenue ressemble à un cercle.
-
-
-
 ---
 
 3. Ton référentiel de compétences appliqué à ce code
@@ -235,8 +235,6 @@ Voici comment chaque notion de ta liste est concrètement utilisée dans ce proj
 
 
 * **Scope (Portée) :** Les variables déclarées tout en haut du `<script>` (comme `scene`, `fruit`, `strips`) sont **globales** à tout le script : toutes les fonctions peuvent y accéder. À l'inverse, les variables déclarées à l'intérieur d'une fonction (comme `dx` et `dy` dans l'événement `pointermove`) sont **locales** : elles n'existent que le temps du calcul et disparaissent ensuite, évitant de polluer la mémoire.
-
-
 
 #### 3. Conditions (`if / else`) & Opérateurs
 
@@ -300,22 +298,32 @@ file:///C:/Users/margo/Downloads/index%20(1).html (mettre en ligne plus tard)
 - **Problèmes rencontrés :**
 
 Claude échec car uniquement en mode payant donc chercher alternative, (rdv tuteur plastique). lorsque j'utilise OpenCode 
-- **Prochaine étape :**
+
 - **Captures / liens :**
+
+<img src="img/erreur.jpg" alt="Prise de notes" width="400"> 
+
+<img src="img/alerte-phone.jpg" alt="Prise de notes" width="400"> 
+
+
 
 ### JOUR 5 : 30/11/2026 
 
 - **Ce que j'ai fait :**
 
-terminal - avec opencode 
+terminal - avec opencode - image trop complexe difficile a détecter donc formes géométriques simples, ici cercle noir.
+
+<img src="img/1796028114299.jpg" alt="Prise de notes" width="400"> 
+
+ici test image complexe pour camera
+<br>
 
 - **Problèmes rencontrés :**
 
 Je ne peux pas utiliser Claude parce que je n'ai pas l'abonement payant il est possible de l'utiliser dans le terminal uniquement en mode payant donc chercher alternative, (rdv tuteur plastique 1h15). Lorsque j'utilise OpenCode je n'ai pas beaucoup de crédit
 
-- **Prochaine étape :**
-
 - **Captures / liens :**
+
 
 ### JOUR 4 : am-27/11/2026 (+ mix du am-26/11/2026)
 
@@ -358,7 +366,7 @@ Yann LeCun (Chercheur en IA) : Il rappelle souvent que l'IA actuelle manque de b
 Regards critiques : Le risque d'uniformisation et de perte de sens
 Pour nuancer ta réflexion, d'autres voix alertent précisément sur ce que tu redoutes : l'appauvrissement de la pensée humaine et la standardisation du monde.
 
-Éric Sadin (Philosophe français) : Dans des essais comme La Vie spectrale (2023), il dénonce le basculement vers une « humanité assistée ». Selon lui, en déléguant la parole, l'écriture et la décision à des systèmes génératifs, nous renonçons à notre souveraineté intellectuelle et à la singularité de notre rapport au monde. 
+Éric Sadin (Philosophe français), Dans des essais comme La Vie spectrale (2023), il dénonce le basculement vers une « humanité assistée ». Selon lui, en déléguant la parole, l'écriture et la décision à des systèmes génératifs, nous renonçons à notre souveraineté intellectuelle et à la singularité de notre rapport au monde. 
 
 <img src="img/27-05.png" alt="Prise de notes" width="700"> 
 
