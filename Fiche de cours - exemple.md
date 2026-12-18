@@ -132,6 +132,7 @@ pour le bilan plus d'éléments moodbord :
 - **Problèmes rencontrés :** Problème d'impressions
 
 <video src="img/installation-vid.mp4" width="350" controls muted></video>
+
 <img src="img/installation.jpg" alt="Prise de notes" width="400"> 
 
 
