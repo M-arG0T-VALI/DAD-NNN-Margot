@@ -11,7 +11,9 @@
 
 ### Compétences
 
-**CODE CRÉATIF** Je suis capable de coder la partie HTML et CSS simple d'un site web et en capacité de comprendre le cod lorsque je le lis. Je comprends la logique du javascript, ayant fait de la NSI (Numérique et Science Informatique) au lycée
+**CODE CRÉATIF** 
+
+Je suis capable de coder la partie HTML et CSS simple d'un site web et en capacité de comprendre un code plus complexe lorsque je le lis. Ayant choisi la spécialité NSI (Numérique et Science Informatique) au lycée pour le Bac, je comprends la logique du javascript et suis capable de la traduire en " language humain " 
 
 **GIT ET VERSIONING**
 
