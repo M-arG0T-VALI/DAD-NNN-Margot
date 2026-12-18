@@ -132,7 +132,10 @@ pour le bilan plus d'éléments moodbord :
 - **Problèmes rencontrés :** Problème d'impressions
 
 [▶ Voir la vidéo d'installation](img/installation-video.gif)
+
 <img src="img/installation-video.gif" width="350">
+
+
 <img src="img/installation.jpg" alt="Prise de notes" width="400"> 
 
 
@@ -306,6 +309,7 @@ Claude échec car uniquement en mode payant donc chercher alternative, (rdv tute
 
 <img src="img/alerte-phone.jpg" alt="Prise de notes" width="400"> 
 
+<img src="img/AR-GIF-Template.gif" width="350">
 
 
 ### JOUR 5 : 30/11/2026 
