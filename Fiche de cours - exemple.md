@@ -178,6 +178,9 @@ Malheuresement je ne suis pas parvenu a le réparer suffisament pour en faire en
 - **Ce que j'ai fait :**
 
 présentation de mi-projet et suite du jeu
+envie de faire trois jeux qui se repondent l'un l'autre pour. Lorsque l'on perd le premier jeu on obtiens un indice pour le deuxieme, ou une mécanique de jeu qui me permet de gagner le jeu. valorisation de l'echec
+
+idée a recentrer sur un sujet plus simple et clair
 
 ### JOUR 6 : 01/12/2026 
 
