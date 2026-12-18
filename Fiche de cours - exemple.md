@@ -18,7 +18,7 @@ Pour ce qui est de python j'ai un peu plus d'expérience avec puisque que c'éta
 
 **GIT ET VERSIONING**
 
-C'est ma première expérience sur GitHub en tant que "créatrice" sur l'application. Il mettait déja arrivé, avant ce cours, d'y récupérer des typos et des bouts de code. J'ai rapidement pris en main le push and pull sur GitHub Desktop et le fonctionnement des repositories.
+C'est ma première expérience sur GitHub en tant que "créatrice" sur l'application. Il mettait déja arrivé, avant ce cours, d'y récupérer des typos et des bouts de code. J'ai rapidement pris en main le push and pull sur GitHub Desktop et le fonctionnement des repositories. Il est vrai que j'ai pris l'habitude de ne faire qu'un ou deux pull par jours maximum en fin de journée au lieu de plusieurs pour profiter de la possibilité de retourner en arrière.
 
 **INTERACTIVITÉ ET RENDU TEMPS RÉEL**
 
@@ -30,7 +30,7 @@ Lors de mes installations j'aime mettre en scène mes projets pour créer une so
 
 **PRÉSENTATION ET ARGUMENTATION**
 
-
+Je suis plutôt a l'aise a l'oral, mais si je suis souvent stressée et angoissée à l'idée de parler de sujet ou de projet personnels devant plusieurs personnes. J'aime faire des projets qui amènent a des discussions ou des débats avec le public.
 
 ## Projets
 
@@ -41,20 +41,42 @@ Lors de mes installations j'aime mettre en scène mes projets pour créer une so
 - **Titre du projet :** IA-morphisme
 
 - **Description du projet (environ 150 mots) :**
-edition intéractive des recherches et principes qui explorent les thèmes de l'IA et plus particulièrement de notre "relation" avec elle et imaginer  un avenir vivable et durable a travers des mini-jeu. Revalorisation du tatonnage et de l'echec.
 
+( Idée de départ avant mi-parcours, je de la clémentine) édition intéractive des recherches et principes qui explorent les thèmes de l'IA et plus particulièrement de notre "relation" avec elle et imaginer  un avenir vivable et durable a travers des mini-jeu. Revalorisation du tatonnage et de l'echec.
 Je voudrais faire trois mini-jeu qui n'ont pas la même mécanique de jeu mais qui lorsque l'on se trompe dans le premier jeu nous permet d'obtienir un indice pour le deuxieme jeu (indice sur la facon de jouer car je ne donnerais pas de consigne dans le deuxieme jeu).
 
-#### Thématiques de recherche
+### Projet 2
+
+#### Sujet du projet
+
+- **Titre du projet :** IA-morphisme 2.0
+
+- **Description du projet (environ 150 mots) :**
+
+Ce projet naît d'une envie simple : essayer de se comprendre, un humain et une IA, en inventant ensemble leur propre langue.
+
+Le joueur dessine une forme sur une feuille blanche (cercle, triangle, rectangle, carré ou ligne ondulée) et la montre à la caméra de son ordinateur. Le jeu la reconnaît, et un élément apparaît dans un paysage d'abord vide : soleil, montagne, rivière, pont. Deux formes montrées ensemble en créent d'autres, comme la maison ou l'arbre.
+
+Le sens des formes n'est jamais figé. Quand le joueur remontre une forme déjà apprise, l'IA lui propose d'autres significations, et il peut donner la sienne. Il peut même photographier son propre dessin, qui remplace alors celui du jeu : un cercle devient une pomme. L'IA est un personnage scripté, avec une mémoire et des répliques écrites à l'avance. Elle tâtonne, se trompe, apprend, et le sens se construit à deux.
+
+
+#### Thématiques de recherche (ce sont les mêmes pour les deux projets puisque l'un est la continuité de l'autre)
 
 - **Thématiques que vous souhaitez explorer :**
 
-Pensez au futur, avec l'évolution accrue de l'IA. En voir le bon côté est surtout remettre au centre de notre reflexion notre pensée humaine, non pas celle influencer par l'intelligence artificielle.
+Pensez au futur avec l'évolution accrue de l'IA. En voir le bon côté pour la partie écriture et plus théorique tout en remettrant au centre de notre reflexion la pensée humaine, et pas celle influancée par l'intelligence artificielle pour les explorations plastiques/numériques. Retrouver des méchanique de reflexions basiques et accepter de faire des erreurs sans pour autant tout abandonner et recommencer a zéro. Tirer profilt de nos erreurs.
+
 
 - **Pourquoi cette thématique vous intéresse-t-elle ? (environ 100 mots) :**
 
-En tant qu'étudiant en design digital/numérique il est necessaire de s'informer sur la place que prendra et que prend deja cette technologie.
-l'intelligence humaine est complexe a definir simplement, elle est diférente pour chacun et c'est aussi pourquoi il est d'autant plus important aujourd'hui de d'exploiter ces différentes facon de penser pour nous enrichire et nourrir nos reflexions avec de nouveaux point de vue humains.
+En tant qu'étudiante en design digital/numérique il est necessaire de s'informer sur la place que prendra et que prend déjà cette technologie.
+l'intelligence humaine est complexe a définir simplement, elle a un sens diférent pour chacun. Aujourd'hui il est necessaire d'exploiter les différentes facon de penser pour nous enrichire et nourrir nos reflexions avec de nouveaux point de vue plus humains.
+
+Il est important pour moi d'apprendre dès maintenant a être a l'aise avec l'utilisation de l'IA. Je n'aime pas particulièrement l'utiliser dans mes projets, même s'il est vrai que lorsque le prompt est enrichi de références, de plans ou schémas et de maquettes, les résultat obtenus nous offres des bases solides pour la suite. L'IA nous permet de produire plus et d'aller plus vite, c'est indéniable.
+
+Aujourd'hui tout va très vite, notre attention est plus facilement troublée j'ai eu envie de créer une expérience sans objectif précis si ce n'ai créer un moyen de comunication.
+
+
 
 #### Outils et techniques
 
