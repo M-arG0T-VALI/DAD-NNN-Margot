@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notre language</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+
+  <!-- La note : tous les mots appris, avec une barre de défilement -->
+  <section class="dico" aria-label="Notre dico">
+    <h2>Notre dico</h2>
+    <div id="mots" tabindex="0"></div>
+  </section>
+
+  <!-- La caméra du joueur, pour scanner les formes -->
+  <section class="camera" aria-label="Caméra du joueur">
+    <div class="cadre">
+      <canvas id="vue" width="480" height="360"></canvas>
+    </div>
+    <p id="etat">La caméra est fermée.</p>
+  </section>
+
+  <!-- La bulle : l'espace pour le dessin de l'IA -->
+  <section class="bulle" aria-label="Le dessin de l'IA">
+    <div class="nuage">
+      <canvas id="scene" width="1280" height="806" aria-label="Le paysage"></canvas>
+    </div>
+    <img class="contour" src="src/image/bulle-contour.png" alt="">
+  </section>
+
+  <!-- Le petit personnage et ses commentaires -->
+  <section class="ia">
+    <img id="perso" src="src/image/perso.png" alt="L'IA, le petit personnage">
+    <div class="commentaire">
+      <p id="parole" aria-live="polite">Aide l'IA à te comprendre.</p>
+      <div id="choix">
+        <button id="go">Ouvrir la caméra</button>
+        <button id="indice" hidden>Un indice</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

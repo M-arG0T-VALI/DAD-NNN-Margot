@@ -8,13 +8,10 @@
 
 ## Profil et connaissances
 
-### Présentation personnelle
-
-// Décrivez en quelques phrases vos objectifs à court terme et à long terme, si vous en avez :
 
 ### Compétences
 
-**CODE CRÉATIF**
+**CODE CRÉATIF** Je suis capable de coder la partie HTML et CSS simple d'un site web et en capacité de comprendre le cod lorsque je le lis. Je comprends la logique du javascript, ayant fait de la NSI (Numérique et Science Informatique) au lycée
 
 **GIT ET VERSIONING**
 
